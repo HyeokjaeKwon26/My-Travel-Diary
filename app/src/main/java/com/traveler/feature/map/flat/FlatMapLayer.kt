@@ -36,7 +36,8 @@ class FlatMapTiles(private val session: StreetMapSession) {
 
 @Composable
 fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
-                 state: TravelPlaybackState?, playing: Boolean, showOptions: Boolean,
+                 timeline: com.traveler.feature.map.story.TravelStoryTimeline,
+                 state: TravelPlaybackState?, showOptions: Boolean,
                  dismissOptions: () -> Unit, controlsInset: Dp) {
     val context = LocalContext.current
     val preferences = remember { context.getSharedPreferences("flat_map_settings", 0) }
@@ -46,6 +47,10 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
     val scope = rememberCoroutineScope()
     val session = remember { StreetMapSession(context, network = true, changed = { scope.launch { revision++ } }) }
     val tiles = remember(session) { FlatMapTiles(session) }
+    // Live and exported paths share the same distance interpolation and car anchor.
+    val atlas = remember(renderer, tiles, model, timeline) {
+        com.traveler.feature.video.FilmAtlas(renderer, tiles, model, timeline, hasTiles = true)
+    }
     DisposableEffect(session) { onDispose { renderer.streetLayer = null; session.close() } }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var foreground by remember(lifecycle) { mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) }
@@ -59,6 +64,7 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
     LaunchedEffect(renderer) {
         RegionalBasemapCache.ensureLoaded(context.applicationContext)?.let {
             renderer.setPreparedRegionalBasemap(it)
+            renderer.localLines = LocalLines(BundledBasemapCache.load(context.applicationContext).second)
             revision++
         }
     }
@@ -66,13 +72,25 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
         ComposeCanvas(Modifier.fillMaxSize()) {
             @Suppress("UNUSED_VARIABLE") val observed = revision
             renderer.streetLayer = tiles::draw
-            renderer.render(drawContext.canvas.nativeCanvas, size.width.toInt(), size.height.toInt(), model, state,
-                SafeContentInsets())
+            val w = size.width.toInt()
+            val h = size.height.toInt()
+            if (w <= 0 || h <= 0) return@ComposeCanvas
+            val canvas = drawContext.canvas.nativeCanvas
+            if (state == null || state.isTitleCardActive || state.isEndCardActive) {
+                renderer.render(canvas, w, h, model, null, SafeContentInsets())
+            } else {
+                val pt = state.currentPosition
+                val sun = com.traveler.feature.video.FilmLight.at(state.storyTimeMs, pt.latitude, pt.longitude)
+                val seconds = state.progress * timeline.totalStoryDurationSeconds
+                // Photo placement belongs to the live HUD, not the film's side-by-side composition.
+                val shot = com.traveler.feature.video.FilmShot(sun, "", "", "", seconds, 0f, state.progress, 0f, 0f)
+                atlas.draw(canvas, w, h, state, seconds, shot)
+            }
         }
         Text("N ↑ · © OpenStreetMap contributors · Natural Earth",
-            modifier = Modifier.align(Alignment.BottomStart).padding(start = 6.dp, bottom = controlsInset)
-                .background(Color(0xDC102638)).padding(horizontal = 6.dp, vertical = 4.dp),
-            color = Color.White, fontSize = 9.sp, lineHeight = 11.sp)
+            modifier = Modifier.align(Alignment.BottomStart).padding(start = 10.dp, end = if (state == null) 130.dp else 10.dp, bottom = controlsInset)
+                .background(Color(0xDE101A22), androidx.compose.foundation.shape.RoundedCornerShape(9.dp)).padding(horizontal = 8.dp, vertical = 5.dp),
+            color = Color.White, fontSize = 10.sp, lineHeight = 13.sp)
     }
     if (showOptions) AlertDialog(onDismissRequest = dismissOptions,
         title = { Text("2D map settings") },

@@ -67,31 +67,31 @@ class TravelMapRenderer(
 ) {
     // Reusable graphics objects for bounded low-allocation rendering
     // P1-13: Geographic Layer Hierarchy (Land warm light neutral, Water cool light blue-gray, Coastline medium-gray)
-    private val bgPaint = Paint().apply { color = Color.parseColor("#DCE7F5"); style = Paint.Style.FILL }
-    private val basemapPaint = Paint().apply { color = Color.parseColor("#FAF9F6"); style = Paint.Style.FILL; isAntiAlias = true }
+    private val bgPaint = Paint().apply { color = Color.parseColor("#AFC9D2"); style = Paint.Style.FILL }
+    private val basemapPaint = Paint().apply { color = Color.parseColor("#F0E9DA"); style = Paint.Style.FILL; isAntiAlias = true }
     private val coastlinePaint = Paint().apply {
-        color = Color.parseColor("#64748B")
+        color = Color.parseColor("#59736F")
         strokeWidth = 1.6f
         style = Paint.Style.STROKE
         isAntiAlias = true
     }
-    private val lakePaint = Paint().apply { color = Color.parseColor("#DCE7F5"); style = Paint.Style.FILL; isAntiAlias = true }
+    private val lakePaint = Paint().apply { color = Color.parseColor("#AFC9D2"); style = Paint.Style.FILL; isAntiAlias = true }
     private val countryBoundaryPaint = Paint().apply {
-        color = Color.parseColor("#94A3B8")
+        color = Color.parseColor("#81978C")
         strokeWidth = 1.2f
         style = Paint.Style.STROKE
         isAntiAlias = true
     }
     private val stateBoundaryPaint = Paint().apply {
-        color = Color.parseColor("#CBD5E1")
+        color = Color.parseColor("#C3BFAF")
         strokeWidth = 0.8f
         style = Paint.Style.STROKE
         isAntiAlias = true
     }
 
-    private val cityDotPaint = Paint().apply { color = Color.parseColor("#475569"); style = Paint.Style.FILL; isAntiAlias = true }
+    private val cityDotPaint = Paint().apply { color = Color.parseColor("#435D52"); style = Paint.Style.FILL; isAntiAlias = true }
     private val cityTextStrokePaint = Paint().apply {
-        color = Color.parseColor("#F8FAFC")
+        color = Color.parseColor("#FFF9ED")
         strokeWidth = 3.5f
         style = Paint.Style.STROKE
         textSize = 15f
@@ -99,7 +99,7 @@ class TravelMapRenderer(
         isAntiAlias = true
     }
     private val cityTextFillPaint = Paint().apply {
-        color = Color.parseColor("#0F172A")
+        color = Color.parseColor("#173B32")
         textSize = 15f
         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         isAntiAlias = true
@@ -107,13 +107,13 @@ class TravelMapRenderer(
     private val cityTextPaint get() = cityTextFillPaint
 
     private val landmarkBadgeBgPaint = Paint().apply {
-        color = Color.parseColor("#0F172A")
+        color = Color.parseColor("#173B32")
         alpha = 220
         style = Paint.Style.FILL
         isAntiAlias = true
     }
     private val landmarkBadgeBorderPaint = Paint().apply {
-        color = Color.parseColor("#38BDF8")
+        color = Color.parseColor("#F4B860")
         strokeWidth = 1.5f
         style = Paint.Style.STROKE
         isAntiAlias = true
@@ -169,7 +169,7 @@ class TravelMapRenderer(
 
     private val flightPaint = Paint().apply {
         strokeWidth = 5f
-        color = Color.parseColor("#8B5CF6")
+        color = Color.parseColor("#995018")
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
         pathEffect = flightDashEffect
@@ -184,8 +184,8 @@ class TravelMapRenderer(
         isAntiAlias = true
     }
 
-    private val focusRingPaint = Paint().apply { color = Color.parseColor("#60A5FA"); style = Paint.Style.STROKE; strokeWidth = 5f; isAntiAlias = true }
-    private val focusGlowPaint = Paint().apply { color = Color.parseColor("#3B82F6"); alpha = 45; style = Paint.Style.FILL; isAntiAlias = true }
+    private val focusRingPaint = Paint().apply { color = Color.parseColor("#D9822B"); style = Paint.Style.STROKE; strokeWidth = 5f; isAntiAlias = true }
+    private val focusGlowPaint = Paint().apply { color = Color.parseColor("#D9822B"); alpha = 45; style = Paint.Style.FILL; isAntiAlias = true }
 
     private val labelBgPaint = Paint().apply {
         color = Color.argb(220, 255, 255, 255)
@@ -194,7 +194,7 @@ class TravelMapRenderer(
     }
 
     private val labelTextPaint = Paint().apply {
-        color = Color.parseColor("#1E293B")
+        color = Color.parseColor("#203D33")
         textSize = 22f
         typeface = Typeface.DEFAULT_BOLD
         isAntiAlias = true
@@ -247,6 +247,7 @@ class TravelMapRenderer(
     private val placedCityLabels = HashSet<String>()
 
     private var preparedWorldBasemap: PreparedBasemap? = null
+    internal var localLines: LocalLines? = null
     private var preparedRegionalBasemap: PreparedBasemap? = null
 
     val hasRegionalBasemap: Boolean
@@ -364,13 +365,13 @@ class TravelMapRenderer(
             }
 
             val color = when {
-                isStart -> Color.parseColor("#10B981") // Emerald Start
-                isEnd -> Color.parseColor("#EF4444") // Rose End
-                else -> Color.parseColor("#F97316") // Amber Intermediate
+                isStart -> Color.parseColor("#205443")
+                isEnd -> Color.parseColor("#AD4729")
+                else -> Color.parseColor("#CF7827") // Amber Intermediate
             }
 
             val effectiveLabel = OfflineCityResolver.getEffectivePlaceName(v.placeName, v.isUserOverride, v.location, v.placeAddress)
-            val label = if (effectiveLabel.shouldShowOnMap) effectiveLabel.displayName.take(20) else ""
+            val label = if (effectiveLabel.shouldShowOnMap) effectiveLabel.displayName.let { if (it.length > 21) it.take(19).trimEnd() + "…" else it } else ""
 
             PreparedVisit(v, label, color, priorityScore)
         }
@@ -562,21 +563,7 @@ class TravelMapRenderer(
                 canvas.drawPath(reusablePath, if (isCountry) countryBoundaryPaint else stateBoundaryPaint)
             }
 
-            if (baseOnly) return
-            // 3C. Populated Places
-            val w = width.toFloat()
-            val h = height.toFloat()
-            for (place in activeBasemap.places) {
-                if (place.rank <= 3) {
-                    val sx = insetsLeft + (place.wx - vMinX) * scaleX
-                    val sy = insetsTop + (place.wy - vMinY) * scaleY
-                    if (sx in 0f..w && sy in 0f..h) {
-                        canvas.drawCircle(sx, sy, 2.5f, cityDotPaint)
-                        canvas.drawText(place.name, sx + 4f, sy + 3f, cityTextStrokePaint)
-                        canvas.drawText(place.name, sx + 4f, sy + 3f, cityTextFillPaint)
-                    }
-                }
-            }
+            localLines?.draw(canvas, viewport, basemapPaint.color)
         }
 
         if (baseOnly) return
@@ -723,63 +710,6 @@ class TravelMapRenderer(
             }
         }
 
-        // 7A. Draw Iconic Geographic Landmarks & National Parks (Pass 21.8)
-        for (landmark in OfflineCityResolver.MAJOR_LANDMARKS) {
-            viewport.toScreen(landmark.latitude, landmark.longitude, reusableCoords)
-            val lx = reusableCoords[0]
-            val ly = reusableCoords[1]
-
-            if (lx in 35f..(width - 35f) && ly in 35f..(height - 35f)) {
-                val labelText = "${landmark.icon} ${landmark.name}"
-                val textW = landmarkTextPaint.measureText(labelText)
-                val padH = 8f
-                val padV = 5f
-                val badgeRect = RectF(lx - textW / 2f - padH, ly - 12f - padV, lx + textW / 2f + padH, ly + 6f + padV)
-
-                val collides = placedLabelBounds.any { RectF.intersects(it, badgeRect) }
-                if (!collides) {
-                    placedLabelBounds.add(badgeRect)
-                    canvas.drawRoundRect(badgeRect, 10f, 10f, landmarkBadgeBgPaint)
-                    canvas.drawRoundRect(badgeRect, 10f, 10f, landmarkBadgeBorderPaint)
-                    canvas.drawText(labelText, lx - textW / 2f, ly + 2f, landmarkTextPaint)
-                }
-            }
-        }
-
-        // 7B. Draw Contextual Major Cities with high contrast outline when visible (P1-03, P1-18, Pass 21.8)
-        for (city in OfflineCityResolver.MAJOR_CITIES) {
-            viewport.toScreen(city.latitude, city.longitude, reusableCoords)
-            val cx = reusableCoords[0]
-            val cy = reusableCoords[1]
-
-            if (cx in 20f..(width - 20f) && cy in 20f..(height - 20f)) {
-                canvas.drawCircle(cx, cy, 3.5f, cityDotPaint)
-
-                val cTextW = cityTextFillPaint.measureText(city.name)
-                val cRect = RectF(cx + 6f, cy - 10f, cx + 6f + cTextW, cy + 4f)
-                val collides = placedLabelBounds.any { RectF.intersects(it, cRect) }
-                if (!collides) {
-                    placedLabelBounds.add(cRect)
-                    // Halo outline + crisp fill for high contrast on desert & mountain terrain
-                    canvas.drawText(city.name, cx + 6f, cy + 2f, cityTextStrokePaint)
-                    canvas.drawText(city.name, cx + 6f, cy + 2f, cityTextFillPaint)
-                }
-            }
-        }
-
-        // 8. Visual highlight for focusedLocation
-        if (prepared.focusedLocation != null) {
-            viewport.toScreen(prepared.focusedLocation.latitude, prepared.focusedLocation.longitude, reusableCoords)
-            val fx = reusableCoords[0]
-            val fy = reusableCoords[1]
-
-            canvas.drawCircle(fx, fy, 28f, focusGlowPaint)
-            canvas.drawCircle(fx, fy, 22f, focusRingPaint)
-            canvas.drawCircle(fx, fy, 13f, pinBorderPaint)
-            pinFillPaint.color = Color.parseColor("#2563EB")
-            canvas.drawCircle(fx, fy, 11f, pinFillPaint)
-        }
-
         // 9. Static Mode Transport Badges on significant segments (P1-09)
         if (playbackState == null) {
             var lastShownLocation: GeoPoint? = null
@@ -797,13 +727,112 @@ class TravelMapRenderer(
                     val my = reusableCoords[1]
 
                     if (mx in 28f..(width - 28f) && my in 28f..(height - 28f)) {
-                        canvas.drawCircle(mx, my, 18f, vehicleBgPaint)
-                        canvas.drawText(seg.effectiveMode.emoji, mx, my + 11f, vehicleTextPaint)
+                        val caption = when (seg.effectiveMode) {
+                            TransportMode.AIRPLANE -> "항공"
+                            TransportMode.TRAIN -> "기차"
+                            TransportMode.SUBWAY -> "지하철"
+                            TransportMode.BUS -> "버스"
+                            TransportMode.CAR -> "자동차"
+                            TransportMode.FERRY -> "배"
+                            TransportMode.BICYCLE -> "자전거"
+                            TransportMode.WALK -> "도보"
+                            TransportMode.RUN -> "달리기"
+                            else -> continue
+                        }
+                        vehicleTextPaint.textSize = 19f
+                        vehicleTextPaint.color = Color.rgb(255, 249, 234)
+                        vehicleTextPaint.textAlign = Paint.Align.CENTER
+                        val half = vehicleTextPaint.measureText(caption) * .5f + 13f
+                        val badge = RectF(mx-half, my-18f, mx+half, my+18f)
+                        if (badge.left < 4f || badge.right > width-4f ||
+                            placedLabelBounds.any { RectF.intersects(it, badge) }) continue
+                        placedLabelBounds.add(badge)
+                        vehicleBgPaint.color = Color.rgb(30, 70, 56)
+                        canvas.drawRoundRect(badge, 16f, 16f, vehicleBgPaint)
+                        canvas.drawText(caption, mx, my + 6f, vehicleTextPaint)
                         lastShownMode = seg.effectiveMode
                         lastShownLocation = prepSeg.midLocation
                     }
                 }
             }
+        }
+
+        // Reserve space for stops before adding lower-priority regional names.
+        val places = activeBasemap?.places.orEmpty()
+        val spacing = minOf(width, height) * .068f
+        for (place in places) {
+            if (place.rank > 3 || place.name in placedCityLabels) continue
+            val x = insets.left + ((place.wx - viewport.viewportMinX) * viewport.contentW / viewport.spanX).toFloat()
+            val y = insets.top + ((place.wy - viewport.viewportMinY) * viewport.contentH / viewport.spanY).toFloat()
+            if (x < 12 || x > width - 12 || y < 64 || y > height - 96) continue
+            val end = x + 6f + cityTextFillPaint.measureText(place.name)
+            if (end > width - 8) continue
+            reusableRect.set(x-8f, y-spacing*.48f, end+8f, y+spacing*.48f)
+            if (placedLabelBounds.any { RectF.intersects(it, reusableRect) }) continue
+            placedLabelBounds.add(RectF(reusableRect))
+            placedCityLabels.add(place.name)
+            canvas.drawCircle(x,y,2.5f,cityDotPaint)
+            canvas.drawText(place.name, x+6f, y+4f, cityTextStrokePaint)
+            canvas.drawText(place.name, x+6f, y+4f, cityTextFillPaint)
+        }
+
+        // 7A. Draw Iconic Geographic Landmarks & National Parks (Pass 21.8)
+        for (landmark in OfflineCityResolver.MAJOR_LANDMARKS) {
+            viewport.toScreen(landmark.latitude, landmark.longitude, reusableCoords)
+            val lx = reusableCoords[0]
+            val ly = reusableCoords[1]
+
+            if (lx in 35f..(width - 35f) && ly in 35f..(height - 35f)) {
+                val labelText = landmark.name
+                val textW = landmarkTextPaint.measureText(labelText)
+                val padH = 8f
+                val padV = 5f
+                val badgeRect = RectF(lx - textW / 2f - padH, ly - 12f - padV, lx + textW / 2f + padH, ly + 6f + padV)
+
+                val collides = placedLabelBounds.any { RectF.intersects(it, badgeRect) }
+                if (!collides) {
+                    placedLabelBounds.add(badgeRect)
+                    canvas.drawRoundRect(badgeRect, 10f, 10f, landmarkBadgeBgPaint)
+                    canvas.drawRoundRect(badgeRect, 10f, 10f, landmarkBadgeBorderPaint)
+                    canvas.drawText(labelText, lx - textW / 2f, ly + 2f, landmarkTextPaint)
+                }
+            }
+        }
+
+        // 7B. Draw Contextual Major Cities with high contrast outline when visible (P1-03, P1-18, Pass 21.8)
+        for (city in OfflineCityResolver.MAJOR_CITIES) {
+            if (city.name in placedCityLabels) continue
+            viewport.toScreen(city.latitude, city.longitude, reusableCoords)
+            val cx = reusableCoords[0]
+            val cy = reusableCoords[1]
+
+            if (cx in 20f..(width - 20f) && cy in 20f..(height - 20f)) {
+
+
+                val cTextW = cityTextFillPaint.measureText(city.name)
+                val cRect = RectF(cx + 6f, cy - 10f, cx + 6f + cTextW, cy + 4f)
+                val collides = placedLabelBounds.any { RectF.intersects(it, cRect) }
+                if (!collides && cRect.right < width - 8) {
+                    canvas.drawCircle(cx, cy, 3.5f, cityDotPaint)
+                    placedLabelBounds.add(cRect)
+                    // Halo outline + crisp fill for high contrast on desert & mountain terrain
+                    canvas.drawText(city.name, cx + 6f, cy + 2f, cityTextStrokePaint)
+                    canvas.drawText(city.name, cx + 6f, cy + 2f, cityTextFillPaint)
+                }
+            }
+        }
+
+        // 8. Visual highlight for focusedLocation
+        if (prepared.focusedLocation != null) {
+            viewport.toScreen(prepared.focusedLocation.latitude, prepared.focusedLocation.longitude, reusableCoords)
+            val fx = reusableCoords[0]
+            val fy = reusableCoords[1]
+
+            canvas.drawCircle(fx, fy, 28f, focusGlowPaint)
+            canvas.drawCircle(fx, fy, 22f, focusRingPaint)
+            canvas.drawCircle(fx, fy, 13f, pinBorderPaint)
+            pinFillPaint.color = Color.parseColor("#226375")
+            canvas.drawCircle(fx, fy, 11f, pinFillPaint)
         }
 
         if (playbackState != null && !playbackState.isTitleCardActive && !playbackState.isEndCardActive && !playbackState.isRecordingGap) {
@@ -837,14 +866,14 @@ class TravelMapRenderer(
 
     private fun getTransportColor(mode: TransportMode): Int {
         return when (mode) {
-            TransportMode.WALK, TransportMode.RUN -> Color.parseColor("#0D9488")
-            TransportMode.BICYCLE -> Color.parseColor("#16A34A")
-            TransportMode.CAR -> Color.parseColor("#4F46E5")
-            TransportMode.BUS -> Color.parseColor("#0891B2")
-            TransportMode.TRAIN, TransportMode.SUBWAY -> Color.parseColor("#D97706")
-            TransportMode.AIRPLANE -> Color.parseColor("#8B5CF6")
-            TransportMode.FERRY -> Color.parseColor("#2563EB")
-            else -> Color.parseColor("#64748B")
+            TransportMode.WALK, TransportMode.RUN -> Color.parseColor("#27716A")
+            TransportMode.BICYCLE -> Color.parseColor("#45672C")
+            TransportMode.CAR -> Color.parseColor("#1E4638")
+            TransportMode.BUS -> Color.parseColor("#26555E")
+            TransportMode.TRAIN, TransportMode.SUBWAY -> Color.parseColor("#B26117")
+            TransportMode.AIRPLANE -> Color.parseColor("#995018")
+            TransportMode.FERRY -> Color.parseColor("#226375")
+            else -> Color.parseColor("#59736F")
         }
     }
 }

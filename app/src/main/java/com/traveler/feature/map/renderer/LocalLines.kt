@@ -1,0 +1,63 @@
+package com.traveler.feature.map.renderer
+
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Color
+import kotlin.math.min
+
+/** Reuse the bundled road and river layer without scanning it on every playback frame. */
+internal class LocalLines(private val detail: PreparedBasemap) {
+    private val path = Path()
+    private val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+    private var west = 0.0
+    private var east = 0.0
+    private var north = 0.0
+    private var south = 0.0
+    private var nearby = emptyList<PreparedBasemapBoundary>()
+
+    fun draw(canvas: Canvas, view: TravelViewportCalculator, land: Int) {
+        if (view.spanX > .021 || view.spanY > .021) return
+        val x = view.viewportMinX
+        val y = view.viewportMinY
+        val right = x + view.spanX
+        val bottom = y + view.spanY
+        if (x < west || y < north || right > east || bottom > south || east - west > view.spanX * 8) {
+            west = x - view.spanX * .6
+            east = right + view.spanX * .6
+            north = y - view.spanY * .6
+            south = bottom + view.spanY * .6
+            nearby = detail.boundaries.filter { it.intersectsViewport(west, east, north, south) }
+        }
+        val density = min(view.width, view.height) / 360f
+        val dark = Color.green(land) < 120
+        val sx = view.contentW / view.spanX
+        val sy = view.contentH / view.spanY
+        for (feature in nearby) {
+            if (!feature.intersectsViewport(x, right, y, bottom)) continue
+            val river = feature.boundaryType == "RIVER"
+            if (!river && (feature.boundaryType != "ROAD" || view.spanX > .009)) continue
+            val shift = if (feature.minWx > right) -1 else if (feature.maxWx < x) 1 else 0
+            path.rewind()
+            val points = feature.worldCoords
+            for (i in points.indices step 2) {
+                val px = ((points[i].toDouble() + shift - x) * sx + view.insets.left).toFloat()
+                val py = ((points[i + 1].toDouble() - y) * sy + view.insets.top).toFloat()
+                if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
+            }
+            if (!river) {
+                pen.color = if (dark) 0x6643555A else 0x66A18E71
+                pen.strokeWidth = 2.8f * density
+                canvas.drawPath(path, pen)
+            }
+            pen.color = if (river) (if (dark) 0xB45492A6.toInt() else 0xC675A9BF.toInt())
+                else if (dark) 0x855D7372.toInt() else 0xD9FFF9E7.toInt()
+            pen.strokeWidth = (if (river) 1.45f else 1.65f) * density
+            canvas.drawPath(path, pen)
+        }
+    }
+}

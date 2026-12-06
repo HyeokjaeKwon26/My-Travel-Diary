@@ -6,18 +6,14 @@ import shutil
 import subprocess
 import sys
 
-VERSION = "2.1.0"
+VERSION = "2.4.0"
 ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT / "artifacts" / f"next-release-{VERSION}"
 SDK = Path(os.environ.get("ANDROID_HOME", str(Path.home() / "AppData/Local/Android/Sdk")))
-NOTES = """2.1.0
-여러 여행의 사진 포함 백업, 복원 전 미리보기와 중복 확인, 휴지통을 추가했습니다.
-백업·복원·사진 추가·영상 제작의 진행 상황과 중단 후 재시작을 작업 화면에서 확인할 수 있습니다.
-여행에 사진·동영상을 추가하고 날짜·방문지를 지정할 수 있습니다.
-동영상 구간 선택, 실제 프레임 삽입, 원본 소리와 배경음악의 음량 조절을 지원합니다.
-3D 앱에 카메라 전환 개선, 화질·절전 설정과 오프라인 준비 상태를 추가했습니다.
-실행 시 업데이트 확인과 선택형 Wi-Fi 자동 다운로드를 지원합니다. 설치는 Android 확인이 필요합니다.
-기존 New 2.0.0에서 같은 앱·서명으로 업데이트합니다. 원래 앱은 그대로 유지됩니다.
+NOTES = """2.4.0
+여행 사진책의 사진전 상영에서 표지와 선택한 사진을 장면별로 둘러볼 수 있습니다.
+제목·글, 방문 장소, 날짜를 각각 고르고 실제 미리보기와 같은 오프라인 HTML 파일을 저장하거나 공유할 수 있습니다.
+사진전은 장 선택, 자동 상영, 키보드·터치 이동을 지원합니다. 동영상은 스틸로 전시합니다.
 """
 
 def main():

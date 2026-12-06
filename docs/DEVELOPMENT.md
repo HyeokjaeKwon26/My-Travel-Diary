@@ -1,6 +1,6 @@
 # Development — modern 2D edition
 
-The current New edition is 2.1.0 (code 2), application ID `com.traveler.next`. It installs alongside the original `com.traveler` application and updates New 2.0.0 with the same dedicated signing key. Maps and vehicles use 2D Canvas. Original source history and AGPL licensing remain intact. See [2.1.0 features](ENHANCEMENTS_2_1.md) and [migration](SIDE_BY_SIDE_MIGRATION.md).
+The local New build is 2.4.0 (code 5), application ID `com.traveler.next`. It installs alongside the original `com.traveler` application and updates earlier New releases with the same dedicated signing key. Maps and vehicles use 2D Canvas. Original source history and AGPL licensing remain intact. See [2.1.0 features](ENHANCEMENTS_2_1.md) and [migration](SIDE_BY_SIDE_MIGRATION.md).
 
 ## Build and validate
 

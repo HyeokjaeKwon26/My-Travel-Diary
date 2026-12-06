@@ -12,6 +12,20 @@ class FlatCameraTest {
     private val state = TravelPlaybackState(.5f, 1000, point, TransportMode.CAR, 0f,
         cameraCenter=point, cameraSpanLat=.01, cameraSpanLng=.01)
 
+    @Test fun unrecordedIntervalRevealsTheRegionThenReturnsToLocalScale() {
+        val gap = MovementSegment("bridge_test", 0, 2000, GeoPoint(37.55,126.98), GeoPoint(35.15,129.06),
+            distanceMeters=0.0, durationMillis=2000,
+            transport=TransportPrediction(TransportMode.UNKNOWN,0f,"gap"),
+            geometryProvenance=GeometryProvenance.CONTINUITY_ESTIMATE)
+        val mid = state.copy(currentSegment=gap, currentTransportMode=TransportMode.UNKNOWN)
+        assertTrue(FlatCamera.span(mid,720,1280) in 2.5..4.0)
+        for (time in listOf(0L,2000L)) {
+            assertEquals(FlatCamera.span(mid),FlatCamera.span(mid.copy(storyTimeMs=time),720,1280),1e-8)
+        }
+        val dateline = gap.copy(startPoint=GeoPoint(0.0,179.5),endPoint=GeoPoint(0.0,-179.5))
+        assertTrue(FlatCamera.span(mid.copy(currentSegment=dateline),720,1280) in 1.0..2.0)
+    }
+
     @Test fun headingAndArrivalDoNotChangeMapScale() {
         val span=FlatCamera.span(state)
         assertEquals(span,FlatCamera.span(state.copy(currentHeadingDegrees=180f,progress=.99f,cameraSpanLat=.0001)),0.0)

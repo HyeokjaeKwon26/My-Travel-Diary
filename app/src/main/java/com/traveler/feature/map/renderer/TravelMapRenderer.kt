@@ -440,8 +440,8 @@ class TravelMapRenderer(
                 height = height,
                 insets = insets,
                 ref = prepared.viewportRef,
-                playbackCameraCenter = playbackState.currentPosition,
-                playbackCameraSpanDegrees = com.traveler.feature.map.flat.FlatCamera.span(playbackState)
+                playbackCameraCenter = if (playbackState.isRecordingGap) playbackState.cameraCenter else playbackState.currentPosition,
+                playbackCameraSpanDegrees = com.traveler.feature.map.flat.FlatCamera.span(playbackState, width, height)
             )
         } else {
             TravelViewportCalculator(
@@ -455,7 +455,7 @@ class TravelMapRenderer(
         // P1-14: Artificial grid removed for clean geographic map
 
         // Multi-resolution: select detail level based on camera span (P4-03: Viewport-based LOD, not playback flag)
-        val currentSpanDegrees = if (playbackState != null) {
+        val currentSpanDegrees = if (playbackState != null && !playbackState.isRecordingGap) {
             playbackState.cameraSpanLat
         } else {
             viewport.spanY * 180.0
@@ -785,7 +785,7 @@ class TravelMapRenderer(
             }
         }
 
-        if (playbackState != null && !playbackState.isTitleCardActive && !playbackState.isEndCardActive) {
+        if (playbackState != null && !playbackState.isTitleCardActive && !playbackState.isEndCardActive && !playbackState.isRecordingGap) {
             viewport.toScreen(playbackState.currentPosition.latitude, playbackState.currentPosition.longitude, reusableCoords)
             flatVehicle.draw(canvas, reusableCoords[0], reusableCoords[1],
                 minOf(width, height).toFloat(), playbackState)
@@ -793,7 +793,7 @@ class TravelMapRenderer(
     }
 
     private fun renderPlaybackContextBanner(canvas: Canvas, width: Int, playbackState: TravelPlaybackState) {
-        val bannerText = if (playbackState.currentVisit != null) {
+        val bannerText = if (playbackState.isRecordingGap) PlaybackOverlayContent.mode(playbackState) else if (playbackState.currentVisit != null) {
             val vName = playbackState.currentVisit.placeName ?: "Stop"
             val nearest = OfflineCityResolver.resolveNearestCity(playbackState.currentVisit.location, 50.0)
             if (nearest != null && !vName.contains(nearest.name)) "$vName · ${nearest.name}" else vName

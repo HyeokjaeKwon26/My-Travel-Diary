@@ -1,5 +1,7 @@
 # My Travel Diary
 
+> **New 2.5.1** Travel videos open at dawn with your trip title and dates. A lantern lights up the closing scene as your trip duration, distance and memory count appear.
+
 > **New 2.5.0**: Adds **Travel Shelf** cross-trip search (filtering by year, notes, favorite photos, and videos, plus up to 12-chapter HTML photo collections), **camera-only gap transitions** (preserving accumulated distance without synthetic paths), and **destination time-zone calendar accuracy** during playback and video export.
 
 > **New 2.4.0**: Adds **editable Photo Books with PDF export** and standalone **offline HTML Photo Exhibitions** (up to 12 chapters).
@@ -14,9 +16,9 @@ The roads you followed. The photos you took along the way. **My Travel Diary** b
 
 A little car following your route, a plane crossing the sky, a pause to enjoy a favorite photo. Rediscover your trip, one moment at a time.
 
-**[📥 Download for Android](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/tag/v2.5.0)** · **[First-time user guide](docs/USER_GUIDE.en.md)** · **[Feedback & issues](https://github.com/HyeokjaeKwon26/My-Travel-Diary/issues)**
+**[📥 Download for Android](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/latest)** · **[First-time user guide](docs/USER_GUIDE.en.md)** · **[Feedback & issues](https://github.com/HyeokjaeKwon26/My-Travel-Diary/issues)**
 
-Android 8.0+ · Phones & tablets · Current public version: **2.5.0 New**
+Android 8.0+ · Phones & tablets · Current public version: **2.5.1 New**
 
 <img src="docs/screenshots-modern/playback-landscape.png" width="960" alt="Boston demo playing in landscape fullscreen, with a car and route on a flat map, a date display, and compact playback controls." />
 

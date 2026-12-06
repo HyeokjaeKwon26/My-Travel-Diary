@@ -6,15 +6,13 @@ import shutil
 import subprocess
 import sys
 
-VERSION = "2.5.0"
+VERSION = "2.5.1"
 ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT / "artifacts" / f"next-release-{VERSION}"
 SDK = Path(os.environ.get("ANDROID_HOME", str(Path.home() / "AppData/Local/Android/Sdk")))
-NOTES = """2.5.0
-홈의 여행 서재에서 여러 여행의 장소, 날짜, 글과 파일명을 한 번에 검색하세요.
-연도와 기록 종류로 좁혀 원하는 날의 사진책을 열거나, 최대 12장을 골라 한 편의 사진전으로 엮을 수 있습니다.
-모음집 제목과 순서는 기기에 저장됩니다. 완성한 사진전은 오프라인 HTML로 저장하고 공유할 수 있습니다.
-기록이 빈 구간은 카메라만 이동하며 이동 수단과 가상 경로를 숨깁니다. 날짜 표시는 여행지 시간대를 따릅니다.
+NOTES = """2.5.1
+여행 영상의 오프닝과 엔딩을 새롭게 디자인했습니다.
+가로·세로 영상에서 여행 제목과 날짜, 여행 기간과 이동 거리를 더 읽기 쉽게 배치했습니다.
 """
 
 def main():

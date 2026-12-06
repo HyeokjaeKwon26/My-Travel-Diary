@@ -304,7 +304,7 @@ class TravelMapRenderer(
             val prov = seg.geometryProvenance
             val hasDetailedGeometry = seg.simplifiedPoints.size > 2 || seg.rawPoints.isNotEmpty()
 
-            val snappedPath = com.traveler.core.journey.SharedRouteGeometry.displayPath(seg)
+            val snappedPath = com.traveler.core.journey.SharedRouteGeometry.sampledPath(seg)
             allPoints.addAll(snappedPath)
 
             var totalDist = 0.0
@@ -425,9 +425,28 @@ class TravelMapRenderer(
         } finally { canvas.restoreToCount(saved) }
     }
 
+    /** The movie has its own camera, route reveal and label collision pass. */
+    internal fun filmBase(canvas: Canvas, viewport: TravelViewportCalculator, model: TravelMapRenderModel,
+                          land: Int, water: Int, coast: Int): List<PreparedBasemapPlace> {
+        val fills = arrayOf(bgPaint, lakePaint, basemapPaint, coastlinePaint, countryBoundaryPaint, stateBoundaryPaint)
+        val previous = fills.map { it.color }
+        try {
+            bgPaint.color = water
+            lakePaint.color = water
+            basemapPaint.color = land
+            coastlinePaint.color = coast
+            countryBoundaryPaint.color = coast
+            stateBoundaryPaint.color = (coast and 0xffffff) or 0x62000000
+            renderClipped(canvas, viewport.width, viewport.height, model, null, viewport.insets, viewport, true)
+            return (preparedRegionalBasemap ?: preparedWorldBasemap)?.places.orEmpty()
+        } finally {
+            fills.forEachIndexed { i, paint -> paint.color = previous[i] }
+        }
+    }
+
     private fun renderClipped(canvas: Canvas, width: Int, height: Int,
                               renderModel: TravelMapRenderModel, playbackState: TravelPlaybackState?,
-                              insets: SafeContentInsets, overviewViewport: TravelViewportCalculator? = null) {
+                              insets: SafeContentInsets, overviewViewport: TravelViewportCalculator? = null, baseOnly: Boolean = false) {
         val prepared = prepareMap(renderModel)
 
         // 1. Draw Canvas background (Water / Ocean)
@@ -543,6 +562,7 @@ class TravelMapRenderer(
                 canvas.drawPath(reusablePath, if (isCountry) countryBoundaryPaint else stateBoundaryPaint)
             }
 
+            if (baseOnly) return
             // 3C. Populated Places
             val w = width.toFloat()
             val h = height.toFloat()
@@ -559,6 +579,7 @@ class TravelMapRenderer(
             }
         }
 
+        if (baseOnly) return
         streetLayer?.invoke(canvas, viewport)
 
         // 5. Draw Movement Routes with P1-06 Visual Hierarchy (Anti-Spaghetti)

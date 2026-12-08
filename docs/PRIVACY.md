@@ -5,8 +5,8 @@
 ## 한국어
 
 - 타임라인 파일, 사진 분석, 여행 재생과 영상 생성은 기기에서 처리합니다. 타임라인 파일이나 사진 원본을 업로드하는 서비스는 없습니다.
-- **Internet street detail은 기본적으로 꺼져 있습니다.** 지도 설정에서 켜면 현재 화면에 필요한 OpenStreetMap 타일을 Wi-Fi 또는 모바일 데이터로 요청합니다. 공급자는 IP 주소와 요청 지역을 나타내는 타일 좌표를 받습니다. 지형 다운로드와 여행 전체 지도 사전 다운로드는 없습니다.
-- 지도 캐시는 최대 96 MiB이며 공급자의 캐시 만료 규칙을 따릅니다. 캐시가 없으면 내장 지도가 표시됩니다. 영상 생성 중에는 새 지도를 다운로드하지 않고, 시작 시 고정한 캐시를 사용합니다.
+- **Internet street detail은 기본적으로 꺼져 있습니다.** 지도 설정에서 켜면 현재 화면에 필요한 OpenStreetMap 타일을 Wi-Fi 또는 모바일 데이터로 요청합니다. 공급자는 IP 주소와 요청 지역을 나타내는 타일 좌표를 받습니다. 전체 여행의 도로 타일을 일괄 다운로드하지 않습니다.
+- 지도 캐시는 최대 96 MiB이며 공급자의 캐시 만료 규칙을 따릅니다. 캐시가 없으면 내장 지도가 표시됩니다. 영상에는 제작 시작 시점에 저장된 도로 타일을 사용합니다.
 - 기기에 내장된 ML Kit로 장면과 얼굴을 분석합니다. 앱은 사진별 얼굴 수와 표정 등을 반영한 종합 점수를 기기에 저장합니다. 얼굴 좌표를 저장하거나 인물의 신원을 식별하지 않습니다. SDK는 기기·앱·성능·사용 진단 정보를 전송할 수 있습니다. 이는 사진 원본 업로드와 다릅니다. [Google의 데이터 공개 안내](https://developers.google.com/ml-kit/android-data-disclosure)를 참고하세요.
 - 사진 선택 결과는 앱 내부에 저장하지만 원본 사진을 복사하지 않습니다. 갤러리 원본 삭제나 접근 권한 변경으로 사진이 보이지 않을 수 있습니다. 이미 저장한 MP4는 독립된 파일입니다.
 - 여행 백업에는 위치 기록과 사진 연결 정보가 포함되며 원본 사진은 포함되지 않습니다. 앱 삭제 전 백업과 원본을 따로 보관하세요. 복원은 기존 여행을 덮어쓰지 않고 새 여행을 만듭니다.
@@ -16,7 +16,7 @@
 
 Timeline import, photo analysis, playback and video creation run on your device. The app has no service for uploading Timeline files or original photos.
 
-**Internet street detail is off by default.** Enabling it requests visible-area tiles from OpenStreetMap over Wi-Fi or mobile data. The provider receives your IP address and tile coordinates revealing the requested area. There are no terrain downloads or whole-trip map downloads. The 96 MiB cache follows provider expiry rules; missing detail falls back to the bundled map. Export freezes existing cached detail and makes no new map requests.
+**Internet street detail is off by default.** Enabling it requests visible-area tiles from OpenStreetMap over Wi-Fi or mobile data. The provider receives your IP address and tile coordinates revealing the requested area. The app does not bulk-download street tiles for a whole trip. The 96 MiB cache follows provider expiry rules; missing detail falls back to the bundled map. Export uses the street tiles cached at the start of rendering.
 
 Bundled ML Kit models analyze scenes and faces locally. The app stores a face count and an aggregate portrait score for each analyzed photo on the device. It does not save facial coordinates or identify people. The SDK may send device, app, performance and usage diagnostics, separate from photo contents; see [Google's disclosure](https://developers.google.com/ml-kit/android-data-disclosure).
 
@@ -29,3 +29,13 @@ Map attribution and policy: [OpenStreetMap copyright](https://www.openstreetmap.
 ## 앱 내 업데이트 (New 2.1.0)
 
 앱 실행 또는 백그라운드에서 다시 열 때 기본으로 공식 GitHub의 공개 배포 정보를 확인하며, 업데이트 창에서 자동 확인을 끌 수 있습니다. GitHub에는 HTTP 연결에 필요한 IP 주소 등의 일반 연결 정보가 전달됩니다. 여행 기록·위치·사진·개인 식별자는 요청에 첨부하지 않습니다. APK는 사용자가 다운로드를 누르거나 선택형 Wi-Fi 자동 받기를 켰을 때 받아 앱의 캐시에 보관하며, 설치는 Android 확인 화면에서 승인해야 합니다. [동작과 배포 조건](IN_APP_UPDATES.md)
+
+## 테마용 환경 지도 · Regional scenery
+
+다섯 가지 지도 테마를 사용하면 재생이나 영상 제작을 준비할 때 [GitHub 지도 저장소](https://github.com/HyeokjaeKwon26/My-Travel-Diary-Maps)에서 파일 목록과 필요한 지역 자료를 받을 수 있습니다. 기본 설정은 데이터 요금이 없는 Wi-Fi입니다. GitHub와 파일 제공 서버는 IP 주소와 요청한 구역 번호를 받습니다. 각 구역은 위도와 경도 각각 10도 범위입니다. 사진, 타임라인 파일, 정확한 GPS 좌표는 이 요청에 포함하지 않습니다.
+
+지도 설정에서 **받지 않음**을 선택하거나 오프라인 모드를 사용하면 저장된 자료만 사용합니다. 환경 자료는 앱 내부에 최대 64 MiB까지 저장합니다. **상세 자료 삭제**는 자동 다운로드를 끄고 이 캐시를 지우며 여행 기록과 사진은 유지합니다.
+
+The five illustrated themes can fetch an index and regional files from GitHub Releases when preparing playback or video export. By default, these requests use unmetered Wi-Fi. GitHub and its file hosts receive the IP address and identifiers for the requested 10° by 10° regions. These requests contain no photos, Timeline files or exact GPS coordinates.
+
+Select **받지 않음** or use offline mode to rely on bundled and cached data. The private scenery cache holds up to 64 MiB. **상세 자료 삭제** clears it and disables automatic scenery downloads. It leaves trips and photos intact.

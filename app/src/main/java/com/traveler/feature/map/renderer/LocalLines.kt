@@ -20,7 +20,7 @@ internal class LocalLines(private val detail: PreparedBasemap) {
     private var south = 0.0
     private var nearby = emptyList<PreparedBasemapBoundary>()
 
-    fun draw(canvas: Canvas, view: TravelViewportCalculator, land: Int) {
+    fun draw(canvas: Canvas, view: TravelViewportCalculator, land: Int, art: com.traveler.feature.map.MapArt? = null) {
         // Ease the bundled layer through the same scale thresholds in either direction.
         val span=maxOf(view.spanX,view.spanY)
         if (span >= .021) return
@@ -58,6 +58,10 @@ internal class LocalLines(private val detail: PreparedBasemap) {
                 val px = ((points[i].toDouble() + shift - x) * sx + view.insets.left).toFloat()
                 val py = ((points[i + 1].toDouble() - y) * sy + view.insets.top).toFloat()
                 if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
+            }
+            if (river && art != null) {
+                art.river(canvas,path,feature.name,opacity)
+                continue
             }
             if (!river) {
                 pen.color = if (dark) 0x6643555A else 0x66A18E71

@@ -183,6 +183,8 @@ internal class FilmAtlas(
             center.y - sy * (if (w > h) .465 else .465 + .325*media),sx,sy)
     }
 
+    private val theme get() = renderer.art?.theme
+
     private fun brush(color: Int, alpha: Float = 1f, thickness: Float = 0f): Paint {
         ink.color = color
         ink.alpha = (255 * alpha.coerceIn(0f,1f)).roundToInt()
@@ -197,15 +199,15 @@ internal class FilmAtlas(
         unit = min(w,h)/360f
         light = shot.light
         view = camera(w,h,state,seconds,shot.media)
-        val places = renderer.filmBase(c, view, model, light.land, light.water, light.coast)
+        val places = renderer.filmBase(c, view, model, theme?.land ?: light.land, theme?.water ?: light.water, theme?.ink ?: light.coast)
         if (hasTiles) {
-            val layer = c.saveLayerAlpha(0f,0f,w.toFloat(),h.toFloat(),if (light.dark) 48 else 142)
+            val layer = c.saveLayerAlpha(0f,0f,w.toFloat(),h.toFloat(),if (theme != null) 46 else if (light.dark) 48 else 142)
             val path = track
             if (path == null) streets.draw(c,view)
             else streets.drawFilm(c,view,path.zoom[path.index(seconds)])
             c.restoreToCount(layer)
         }
-        grid(c)
+        if (theme == null) grid(c)
         bounds.clear()
         project(state.currentPosition)
         val x = point[0]
@@ -222,7 +224,14 @@ internal class FilmAtlas(
             val vy = point[1]
             if (vx !in 4*unit..w-4*unit || vy !in 4*unit..h-4*unit) continue
             if (hypot(x-vx,y-vy) > unit*15) {
-                c.drawCircle(vx,vy,3.6f*unit,brush(light.ink,.86f))
+                renderer.art?.let { art ->
+                    val box = RectF(vx-22*unit,vy-42*unit,vx+22*unit,vy)
+                    if (bounds.size<16 && bounds.none { RectF.intersects(it,box) }) {
+                        art.symbols.draw(c,1,vx,vy-18*unit,48*unit)
+                        bounds += box
+                    }
+                }
+                c.drawCircle(vx,vy,3.6f*unit,brush(theme?.ink ?: light.ink,.86f))
                 c.drawCircle(vx,vy,2.3f*unit,brush(light.land))
             }
             val name = visit.placeName ?: continue
@@ -282,34 +291,47 @@ internal class FilmAtlas(
         if (active != null) add(active.currentPosition)
         val weight = if (active == null) .46f else 1f
         val dash = if (course.estimated) DashPathEffect(floatArrayOf(5*unit,3*unit),0f) else null
-        brush(light.land,.86f*weight,4.6f).pathEffect = dash
+        brush(theme?.casing ?: light.land,.86f*weight,if (theme!=null) 7.5f else 4.6f).pathEffect = dash
         c.drawPath(path,ink)
-        brush(light.gold,weight,2.65f).pathEffect = dash
+        brush(theme?.route ?: light.gold,weight,if (theme!=null) 4.7f else 2.65f).pathEffect = dash
         c.drawPath(path,ink)
         if (active == null) return
         path.rewind()
         first = true
         add(active.currentPosition)
         for (i in cut until course.points.size) add(course.points[i])
+        theme?.let {
+            val dots = DashPathEffect(floatArrayOf(1.2f*unit,7f*unit),0f)
+            brush(it.casing,.92f,5f).pathEffect = dots
+            c.drawPath(path,ink)
+            brush(it.ahead,1f,3f).pathEffect = dots
+            c.drawPath(path,ink)
+            return
+        }
         brush(light.ink,.52f,1.35f).pathEffect = DashPathEffect(floatArrayOf(.7f*unit,4.4f*unit),0f)
         c.drawPath(path,ink)
     }
 
     private fun label(c: Canvas, x: Float, y: Float, text: String, primary: Boolean) {
-        ink.typeface = if (primary) serif else Typeface.DEFAULT
+        ink.typeface = when {
+            !primary -> Typeface.DEFAULT
+            theme == com.traveler.feature.map.JourneyTheme.PIXEL -> Typeface.MONOSPACE
+            theme == com.traveler.feature.map.JourneyTheme.MINI -> Typeface.DEFAULT_BOLD
+            else -> serif
+        }
         ink.textSize = unit * if (primary) 14f else 9f
         ink.textAlign = Paint.Align.CENTER
         val half = ink.measureText(text)/2f
         if (half > view.width * .25f) return
         for (sign in intArrayOf(-1,1)) {
-            val cy = y + sign * (if (primary) 20 else 10) * unit
+            val cy = y + sign * (if (primary && theme != null && sign<0) 55 else if (primary) 20 else 10) * unit
             val rect = RectF(x-half-5*unit,cy-ink.textSize*.7f,x+half+5*unit,cy+ink.textSize*.7f)
             if (rect.left < 9*unit || rect.right > view.width - 9*unit ||
                 rect.top < 46*unit || rect.bottom > view.height - 92*unit ||
                 bounds.any { RectF.intersects(rect,it) }) continue
             val base = cy - (ink.ascent()+ink.descent())*.5f
-            c.drawText(text,x,base,brush(light.land,.78f,2.2f))
-            c.drawText(text,x,base,brush(light.ink,if (primary) 1f else .65f))
+            c.drawText(text,x,base,brush(theme?.land ?: light.land,.78f,2.2f))
+            c.drawText(text,x,base,brush(theme?.ink ?: light.ink,if (primary) 1f else .65f))
             if (!primary) c.drawCircle(x,y,unit*1.25f,brush(light.ink,.54f))
             bounds += rect
             break
@@ -320,6 +342,17 @@ internal class FilmAtlas(
         val save = c.save()
         c.translate(x,y)
         c.scale(unit,unit)
+        val art = renderer.art
+        if (art != null && state.currentVisit == null && state.currentTransportMode == TransportMode.CAR) {
+            val radians = Math.toRadians(state.currentHeadingDegrees.toDouble())
+            val flip = sin(radians)<0
+            c.drawOval(-19f,-3f,19f,7f,brush(art.theme.ink,.24f))
+            if (flip) c.scale(-1f,1f)
+            c.rotate((-cos(radians)*14).toFloat())
+            art.symbols.draw(c,3,0f,-6f,54f)
+            c.restoreToCount(save)
+            return
+        }
         val glow = 22f+sin(time*3f)*2f
         brush(Color.WHITE).shader = RadialGradient(0f,0f,glow,0xafffb85b.toInt(),0x00ffb85b,Shader.TileMode.CLAMP)
         c.drawCircle(0f,0f,glow,ink)

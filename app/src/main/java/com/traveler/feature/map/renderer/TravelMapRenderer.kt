@@ -247,6 +247,7 @@ class TravelMapRenderer(
     private val placedCityLabels = HashSet<String>()
 
     private var preparedWorldBasemap: PreparedBasemap? = null
+    internal var art: com.traveler.feature.map.MapArt? = null
     internal var localLines: LocalLines? = null
     private var preparedRegionalBasemap: PreparedBasemap? = null
 
@@ -404,7 +405,22 @@ class TravelMapRenderer(
         val saved = canvas.save()
         try {
             canvas.clipRect(0, 0, width, height)
-            renderClipped(canvas, width, height, renderModel, playbackState, insets)
+            val theme = art?.theme
+            if (theme == null) renderClipped(canvas,width,height,renderModel,playbackState,insets)
+            else {
+                val paints = listOf(bgPaint,lakePaint,basemapPaint,coastlinePaint,routePaint,routeBorderPaint,estimatedRoutePaint)
+                val colors = paints.map { it.color }
+                try {
+                    bgPaint.color = theme.water
+                    lakePaint.color = theme.water
+                    basemapPaint.color = theme.land
+                    coastlinePaint.color = theme.ink
+                    routePaint.color = theme.route
+                    routeBorderPaint.color = theme.casing
+                    estimatedRoutePaint.color = theme.ink
+                    renderClipped(canvas,width,height,renderModel,playbackState,insets)
+                } finally { paints.forEachIndexed { i, paint -> paint.color = colors[i] } }
+            }
         } finally {
             canvas.restoreToCount(saved)
         }
@@ -497,6 +513,8 @@ class TravelMapRenderer(
             val insetsLeft = viewport.insets.left
             val insetsTop = viewport.insets.top
 
+            art?.prepare(vpMinX-insetsLeft/scaleX, vpMinY-insetsTop/scaleY,
+                viewport.contentW/viewport.spanX, minOf(width,height).toFloat())
             // 3A. Land & Lakes Polygons
             for (poly in activeBasemap.polygons) {
                 if (!poly.intersectsViewport(vpMinX, vpMaxX, vpMinY, vpMaxY)) continue
@@ -529,6 +547,7 @@ class TravelMapRenderer(
                     }
                     reusablePath.close()
                     canvas.drawPath(reusablePath, fillPaint)
+                    if (!poly.isLake) art?.paintLand(canvas,reusablePath)
                     canvas.drawPath(reusablePath, coastlinePaint)
                 }
             }
@@ -563,11 +582,17 @@ class TravelMapRenderer(
                 canvas.drawPath(reusablePath, if (isCountry) countryBoundaryPaint else stateBoundaryPaint)
             }
 
-            localLines?.draw(canvas, viewport, basemapPaint.color)
+            art?.relief(canvas)
+            localLines?.draw(canvas, viewport, basemapPaint.color, art)
         }
 
         if (baseOnly) return
-        streetLayer?.invoke(canvas, viewport)
+        if (art == null) streetLayer?.invoke(canvas,viewport)
+        else streetLayer?.let {
+            val layer = canvas.saveLayerAlpha(0f,0f,width.toFloat(),height.toFloat(),48)
+            it(canvas,viewport)
+            canvas.restoreToCount(layer)
+        }
 
         // 5. Draw Movement Routes with P1-06 Visual Hierarchy (Anti-Spaghetti)
         val currentPlayTs = playbackState?.storyTimeMs ?: Long.MAX_VALUE

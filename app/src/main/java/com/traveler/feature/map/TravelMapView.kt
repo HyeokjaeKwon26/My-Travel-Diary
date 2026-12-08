@@ -54,6 +54,11 @@ fun TravelMapView(
     onToggleFullscreen: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
+    var mapTheme by remember { mutableStateOf(ThemeTarget.PLAYBACK.read(context)) }
+    val setTheme: (JourneyTheme) -> Unit = {
+        mapTheme = it
+        ThemeTarget.PLAYBACK.save(context, it)
+    }
     val view = LocalView.current
 
     // Initialize offline vector map renderer with bundled 110m basemap immediately (< 15ms)
@@ -214,84 +219,88 @@ fun TravelMapView(
 
     val isPlaybackActive = playbackSession
 
-    Box(
-        // Flat Canvas stays inside the playback area, including during fullscreen changes.
-        modifier = modifier.clipToBounds().testTag("playback-surface")
-            .pointerInput(playbackSession, isPlaying, controlsVisible) {
-                if (playbackSession) detectTapGestures(onTap = { toggleControls() })
-            }
-            .semantics {
-                if (playbackSession) onClick(label = "Show playback controls") { revealControls(); true }
-            }
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalMapTheme provides mapTheme, LocalThemeChange provides setTheme
     ) {
-        com.traveler.feature.map.flat.FlatMapLayer(renderer, renderModel, storyTimeline, currentActiveState,
-            showMapOptions, onDismissMapOptions,
-            if (playbackSession && controlsVisible) controlsHeight + 4.dp else 8.dp, playbackSpeed, isPlaying)
-        if (currentActiveState != null) {
-            PlaybackOverlays(currentActiveState, storyTimeline, tripStartDateIso)
-        } else {
-            AtlasOverview(storyTimeline, "2D") {
-                playbackProgress = 0f
-                timeTracker.seekTo(0f)
-                playbackSession = true
-                isPlaying = true
-                revealControls()
-            }
-        }
-
-        // Live UI only: hiding controls must never change timeline, camera or export frames.
-        AnimatedVisibility(
-            visible = isPlaybackActive && controlsVisible,
-            enter = fadeIn(androidx.compose.animation.core.tween(160)), exit = fadeOut(androidx.compose.animation.core.tween(220)),
-            modifier = Modifier.align(Alignment.BottomCenter)
-        ) {
-            PlaybackControls(
-                progress = playbackProgress, marks = storyTimeline.marks,
-                timeLabel = PlaybackClockLabel.label(playbackProgress, storyTimeline.totalStoryDurationSeconds),
-                isPlaying = isPlaying, speed = playbackSpeed, musicEnabled = isMusicEnabled,
-                fullscreen = fullscreen, canToggleFullscreen = onToggleFullscreen != null,
-                modifier = Modifier.onSizeChanged { controlsHeight = with(density) { it.height.toDp() } },
-                onPressChanged = { controlsPressed = it; if (it) revealControls() },
-                onSeek = {
-                    revealControls()
-                    if (!isScrubbing) { resumeAfterScrub = isPlaying; isScrubbing = true }
-                    isPlaying = false
-                    timeTracker.seekTo(it)
-                    playbackProgress = it
-                },
-                onSeekFinished = {
-                    if (isScrubbing) {
-                        isScrubbing = false
-                        isPlaying = resumeAfterScrub && playbackProgress < 1f
-                    }
-                    revealControls()
-                },
-                onPlayPause = {
-                    revealControls()
-                    if (playbackProgress >= 1f) { playbackProgress = 0f; timeTracker.seekTo(0f) }
-                    isPlaying = !isPlaying
-                },
-                onRestart = {
-                    revealControls(); playbackProgress = 0f; timeTracker.seekTo(0f); isPlaying = true
-                },
-                onSpeed = {
-                    revealControls()
-                    val speeds = listOf(.5f, 1f, 1.5f, 2f, 3f)
-                    playbackSpeed = speeds[(speeds.indexOf(playbackSpeed) + 1) % speeds.size]
-                    timeTracker.playbackSpeed = playbackSpeed
-                },
-                onMusic = {
-                    revealControls(); isMusicEnabled = !isMusicEnabled
-                    soundtrackPlayer.isEnabled = isMusicEnabled
-                    if (isMusicEnabled && isPlaying) soundtrackPlayer.resume() else soundtrackPlayer.pause()
-                },
-                onFullscreen = { revealControls(); onToggleFullscreen?.invoke() },
-                onClose = {
-                    isPlaying = false; playbackSession = false
-                    if (fullscreen) onToggleFullscreen?.invoke()
-                    soundtrackPlayer.stop(); timeTracker.pause(); timeTracker.seekTo(0f); playbackProgress = 0f
+        Box(
+            // Flat Canvas stays inside the playback area, including during fullscreen changes.
+            modifier = modifier.clipToBounds().testTag("playback-surface")
+                .pointerInput(playbackSession, isPlaying, controlsVisible) {
+                    if (playbackSession) detectTapGestures(onTap = { toggleControls() })
                 }
-            )
+                .semantics {
+                    if (playbackSession) onClick(label = "Show playback controls") { revealControls(); true }
+                }
+        ) {
+            com.traveler.feature.map.flat.FlatMapLayer(renderer, renderModel, storyTimeline, currentActiveState,
+                showMapOptions, onDismissMapOptions,
+                if (playbackSession && controlsVisible) controlsHeight + 4.dp else 8.dp, playbackSpeed, isPlaying)
+            if (currentActiveState != null) {
+                PlaybackOverlays(currentActiveState, storyTimeline, tripStartDateIso)
+            } else {
+                AtlasOverview(storyTimeline, "2D") {
+                    playbackProgress = 0f
+                    timeTracker.seekTo(0f)
+                    playbackSession = true
+                    isPlaying = true
+                    revealControls()
+                }
+            }
+
+            // Live UI only: hiding controls must never change timeline, camera or export frames.
+            AnimatedVisibility(
+                visible = isPlaybackActive && controlsVisible,
+                enter = fadeIn(androidx.compose.animation.core.tween(160)), exit = fadeOut(androidx.compose.animation.core.tween(220)),
+                modifier = Modifier.align(Alignment.BottomCenter)
+            ) {
+                PlaybackControls(
+                    progress = playbackProgress, marks = storyTimeline.marks,
+                    timeLabel = PlaybackClockLabel.label(playbackProgress, storyTimeline.totalStoryDurationSeconds),
+                    isPlaying = isPlaying, speed = playbackSpeed, musicEnabled = isMusicEnabled,
+                    fullscreen = fullscreen, canToggleFullscreen = onToggleFullscreen != null,
+                    modifier = Modifier.onSizeChanged { controlsHeight = with(density) { it.height.toDp() } },
+                    onPressChanged = { controlsPressed = it; if (it) revealControls() },
+                    onSeek = {
+                        revealControls()
+                        if (!isScrubbing) { resumeAfterScrub = isPlaying; isScrubbing = true }
+                        isPlaying = false
+                        timeTracker.seekTo(it)
+                        playbackProgress = it
+                    },
+                    onSeekFinished = {
+                        if (isScrubbing) {
+                            isScrubbing = false
+                            isPlaying = resumeAfterScrub && playbackProgress < 1f
+                        }
+                        revealControls()
+                    },
+                    onPlayPause = {
+                        revealControls()
+                        if (playbackProgress >= 1f) { playbackProgress = 0f; timeTracker.seekTo(0f) }
+                        isPlaying = !isPlaying
+                    },
+                    onRestart = {
+                        revealControls(); playbackProgress = 0f; timeTracker.seekTo(0f); isPlaying = true
+                    },
+                    onSpeed = {
+                        revealControls()
+                        val speeds = listOf(.5f, 1f, 1.5f, 2f, 3f)
+                        playbackSpeed = speeds[(speeds.indexOf(playbackSpeed) + 1) % speeds.size]
+                        timeTracker.playbackSpeed = playbackSpeed
+                    },
+                    onMusic = {
+                        revealControls(); isMusicEnabled = !isMusicEnabled
+                        soundtrackPlayer.isEnabled = isMusicEnabled
+                        if (isMusicEnabled && isPlaying) soundtrackPlayer.resume() else soundtrackPlayer.pause()
+                    },
+                    onFullscreen = { revealControls(); onToggleFullscreen?.invoke() },
+                    onClose = {
+                        isPlaying = false; playbackSession = false
+                        if (fullscreen) onToggleFullscreen?.invoke()
+                        soundtrackPlayer.stop(); timeTracker.pause(); timeTracker.seekTo(0f); playbackProgress = 0f
+                    }
+                )
+            }
         }
     }
 }

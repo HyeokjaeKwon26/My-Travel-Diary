@@ -28,9 +28,16 @@ class TravelVideoRenderer(
     private val timeline: TravelStoryTimeline,
     private val generalizeHomeAddress: Boolean = true,
     private val streetCacheDirectory: java.io.File? = null,
-    private val tripStartDateIso: String? = null
+    private val tripStartDateIso: String? = null,
+    private val mapTheme: com.traveler.feature.map.JourneyTheme = com.traveler.feature.map.JourneyTheme.ORIGINAL
 ) {
+    internal var environment: com.traveler.feature.map.environment.TripEnvironment? = null
     private val mapRenderer = TravelMapRenderer(basemapStream).apply {
+        if (mapTheme.styled) {
+            art = com.traveler.feature.map.MapArt(context,mapTheme)
+            localLines = com.traveler.feature.map.renderer.LocalLines(
+                com.traveler.feature.map.renderer.BundledBasemapCache.load(context).second)
+        }
         RegionalBasemapCache.preparedRegionalBasemap?.let { setPreparedRegionalBasemap(it) }
     }
     private val clips = ClipFrameReader(context)
@@ -87,6 +94,7 @@ class TravelVideoRenderer(
             (timeline.endCard?.let { storyTimeSeconds >= totalSec - it.durationSeconds + .5f } == true)
         if (!fullyCovered) {
             if (renderMap) {
+                mapRenderer.art?.ecology=environment?.frame(state)
                 atlas.draw(canvas,width,height,state,storyTimeSeconds,shot)
             }
             if (storyTimeSeconds >= (timeline.titleCard?.durationSeconds ?: 0f) &&
@@ -117,7 +125,7 @@ class TravelVideoRenderer(
                 true, elapsed, opacity, opening?.subtitle.orEmpty())
             if (opacity == 1f) return
         }
-        overlay.credit(canvas,width,height)
+        overlay.credit(canvas,width,height,mapTheme.styled)
     }
 
     private fun dissolve(seconds: Float, duration: Float): Float = easeFilm(seconds / duration)

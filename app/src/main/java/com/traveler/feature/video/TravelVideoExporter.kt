@@ -98,6 +98,7 @@ object TravelVideoExporter {
         resolution: VideoResolution = VideoResolution.FULL_HD,
         generalizeHomeAddress: Boolean = true,
         fps: Int = 30,
+        mapTheme: com.traveler.feature.map.JourneyTheme = com.traveler.feature.map.JourneyTheme.ORIGINAL,
         encoderRef: ((TravelVideoEncoder) -> Unit)? = null,
         onProgress: ((Float) -> Unit)? = null
     ): File? = withContext(Dispatchers.IO) {
@@ -105,7 +106,10 @@ object TravelVideoExporter {
         val safeTrip = titleForExport(trip, generalizeHomeAddress)
         val timeline = buildExportTimeline(safeTrip, safeModel, profile)
         val spec = resolution.select(fps)
-        val frozenMaps=ExportMapSnapshot.create(context) { onProgress?.invoke(it*.03f) }
+        val environment = if (mapTheme.styled)
+            com.traveler.feature.map.environment.exportEnvironment(context,safeModel) { onProgress?.invoke(it*.02f) }
+            else null
+        val frozenMaps=ExportMapSnapshot.create(context) { onProgress?.invoke(.02f+it*.01f) }
         try {
         com.traveler.feature.map.renderer.RegionalBasemapCache.ensureLoaded(context.applicationContext)
         val basemapStream = context.assets.open("basemap_world.json")
@@ -116,8 +120,8 @@ object TravelVideoExporter {
             timeline = timeline,
             generalizeHomeAddress = generalizeHomeAddress,
             streetCacheDirectory = frozenMaps,
-            tripStartDateIso = trip.startDateIso
-        )
+            tripStartDateIso = trip.startDateIso, mapTheme = mapTheme
+        ).also { it.environment=environment }
         val tempDir = getExportTempDir(context)
         val sanitizedTitle = trip.title.replace(Regex("[^a-zA-Z0-9_-]"), "_")
         val tempFile = File(tempDir, "temp_export_${sanitizedTitle}_${System.currentTimeMillis()}.mp4")

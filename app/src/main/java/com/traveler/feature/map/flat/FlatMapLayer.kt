@@ -120,9 +120,12 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
                  state: TravelPlaybackState?, showOptions: Boolean,
                  dismissOptions: () -> Unit, controlsInset: Dp, playbackSpeed: Float = 1f, playing: Boolean = false) {
     val context = LocalContext.current
+    val theme = com.traveler.feature.map.LocalMapTheme.current
+    val art = remember(theme) { if (theme.styled) com.traveler.feature.map.MapArt(context,theme) else null }
     val preferences = remember { context.getSharedPreferences("flat_map_settings", 0) }
     // Existing offline users explicitly opt in to network map requests.
     var mode by remember { mutableStateOf(MapMotion.restore(preferences.getString("motion", null))) }
+    val environment = com.traveler.feature.map.environment.rememberEnvironment(model,theme.styled,mode==MapMotion.OFFLINE,playing)
     var online by remember { mutableStateOf(preferences.getBoolean("street_detail", false)) }
     var revision by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
@@ -134,7 +137,7 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
     val atlas = remember(renderer, tiles, model, timeline) {
         com.traveler.feature.video.FilmAtlas(renderer, tiles, model, timeline, hasTiles = true)
     }
-    DisposableEffect(session) { onDispose { renderer.streetLayer = null; session.close() } }
+    DisposableEffect(session) { onDispose { renderer.art = null; renderer.streetLayer = null; session.close() } }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var foreground by remember(lifecycle) { mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) }
     DisposableEffect(lifecycle) {
@@ -156,6 +159,8 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
             @Suppress("UNUSED_VARIABLE") val observed = revision
             tiles.mode = mode
             tiles.speed = if (playing) playbackSpeed else 1f
+            art?.ecology = environment.current?.frame(state)
+            renderer.art = art
             renderer.streetLayer = tiles::draw
             val w = size.width.toInt()
             val h = size.height.toInt()
@@ -179,7 +184,7 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
                 atlas.draw(canvas, w, h, state, seconds, shot)
             }
         }
-        Text("N ↑ · © OpenStreetMap contributors · Natural Earth",
+        Text("N ↑ · © OpenStreetMap contributors · Natural Earth" + if (theme.styled) " · Mapzen / USGS" else "",
             modifier = Modifier.align(Alignment.BottomStart).padding(start = 10.dp, end = if (state == null) 130.dp else 10.dp, bottom = controlsInset)
                 .background(Color(0xDE101A22), androidx.compose.foundation.shape.RoundedCornerShape(9.dp)).padding(horizontal = 8.dp, vertical = 5.dp),
             color = Color.White, fontSize = 10.sp, lineHeight = 13.sp)
@@ -187,6 +192,8 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
     if (showOptions) AlertDialog(onDismissRequest = dismissOptions,
         title = { Text("2D 지도 설정") },
         text = { Column(Modifier.heightIn(max=480.dp).verticalScroll(rememberScrollState()),verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            com.traveler.feature.map.ThemePicker()
+            com.traveler.feature.map.environment.EnvironmentPanel(environment, mode==MapMotion.OFFLINE)
             MapMotionPicker(mode) { mode=it;preferences.edit().putString("motion",it.name).apply() }
             HorizontalDivider()
             Text("지도는 북쪽을 위로 두고 이동 구간에 맞춰 자동으로 확대·축소합니다.")

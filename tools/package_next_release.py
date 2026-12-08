@@ -6,14 +6,14 @@ import shutil
 import subprocess
 import sys
 
-VERSION = "2.7.0"
+VERSION = "2.8.0"
 ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT / "artifacts" / f"next-release-{VERSION}"
 SDK = Path(os.environ.get("ANDROID_HOME", str(Path.home() / "AppData/Local/Android/Sdk")))
-NOTES = """2.7.0
-여행 일기의 지도와 실시간 재생 화면을 새로 디자인했습니다.
-경로와 이동 수단, 여행 날짜를 한눈에 보고 재생 위치와 속도를 조절할 수 있습니다.
-영상 제작 화면에서 제목과 부제를 미리 보고 영상 길이, 화면 방향, 화질, 음악과 위치 보호 설정을 고를 수 있습니다.
+NOTES = """2.8.0
+이동 거리와 방문 날짜를 고려해 여행 사진을 고릅니다. 긴 이동 구간에서도 여러 지점의 사진이 재생됩니다.
+기기에서 사진의 구도와 인물 표정, 장면의 다양성을 분석합니다. 직접 고른 대표 사진은 유지합니다.
+여행 일기에서 자동으로 고른 사진과 선택 이유를 확인할 수 있습니다.
 """
 
 def main():

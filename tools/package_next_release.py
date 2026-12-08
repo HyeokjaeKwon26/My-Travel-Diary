@@ -1,4 +1,4 @@
-"""Package both signed New APKs locally; never publishes or includes signing credentials."""
+"""Package both signed APKs locally; never publishes or includes signing credentials."""
 import hashlib
 import os
 from pathlib import Path
@@ -6,13 +6,13 @@ import shutil
 import subprocess
 import sys
 
-VERSION = "2.9.0"
+VERSION = "2.9.1"
 ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT / "artifacts" / f"next-release-{VERSION}"
 SDK = Path(os.environ.get("ANDROID_HOME", str(Path.home() / "AppData/Local/Android/Sdk")))
-NOTES = """2.9.0
-여정 재생 중 지도의 확대·축소와 빠른 이동이 자연스럽게 이어지도록 개선했습니다.
-이미 저장된 다음 구간의 지도를 미리 준비합니다. 지도 설정에서 부드러운 재생, 균형, 고화질, 오프라인을 선택할 수 있습니다.
+NOTES = """2.9.1
+앱 이름에서 New를 뺐습니다. 기존 앱을 삭제하지 말고 그대로 업데이트하세요.
+홈 상단의 앱 이름이나 ⓘ를 누르면 버전과 제작자 정보를 볼 수 있습니다. 앱 정보에서 업데이트도 확인할 수 있습니다.
 """
 
 def main():
@@ -20,7 +20,7 @@ def main():
         destination = DESTINATION / edition
         destination.mkdir(parents=True, exist_ok=True)
         source = project / "app/build/outputs/apk/release/app-release.apk"
-        apk = destination / f"My-Travel-Diary-{edition}-New-{VERSION}.apk"
+        apk = destination / f"My-Travel-Diary-{edition}-{VERSION}.apk"
         notes = destination / "RELEASE_NOTES.txt"
         # Validate the exact source first, before replacing any deliverable.
         notes.write_text(NOTES, encoding="utf-8")

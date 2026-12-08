@@ -9,14 +9,14 @@ import shutil
 import subprocess
 import sys
 
-VERSION = "3.3.0"
+VERSION = "3.4.0"
 ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT / "artifacts" / f"next-release-{VERSION}"
 SDK = Path(os.environ.get("ANDROID_HOME", str(Path.home() / "AppData/Local/Android/Sdk")))
-NOTES = """3.3.0
-문명 대륙 테마를 추가했습니다. 숲과 도시를 다듬고 3D에서 나무와 건물이 지면에 눕는 문제를 수정했습니다.
-여정 재생과 MP4 제작에 모두 적용됩니다. 상세 환경 자료는 Wi-Fi에서 자동으로 준비합니다.
-오프라인에서도 기본 자료를 사용하며, 계절 표현은 여행지의 평년 기후를 바탕으로 합니다.
+NOTES = """3.4.0
+여정 재생과 MP4에서 사진을 가운데 크게 보여줍니다. 재생 중 사진을 누르면 전체 화면으로 볼 수 있습니다.
+다섯 가지 지도 테마에 오프라인 지역 이름을 표시합니다.
+사진전 기본곡을 ‘창가의 여행’으로 바꿨습니다. 두 곡을 미리 듣고 선택할 수 있습니다.
 기존 앱을 삭제하지 말고 그대로 업데이트하세요.
 """
 
@@ -26,6 +26,9 @@ def verify_environment(project, apk):
     lengths = {"world.bin": 3600 * 1800, "zones.bin": 3600 * 1800 * 2,
                "normals.bin": 720 * 360 * 24}
     with zipfile.ZipFile(apk) as package:
+        for name in ["places/regions.bin", "photo_exhibition.html"]:
+            if package.read("assets/" + name) != (assets.parent / name).read_bytes():
+                raise ValueError(f"{apk.name} contains a stale {name}")
         for name in [*lengths, "manifest.json"]:
             payload = package.read("assets/environment/" + name)
             if payload != (assets / name).read_bytes():

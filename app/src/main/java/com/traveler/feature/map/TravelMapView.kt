@@ -217,6 +217,14 @@ fun TravelMapView(
         null
     }
 
+    // A newly scheduled photo gets the whole stage. Any subsequent tap still restores controls.
+    LaunchedEffect(currentActiveState?.activePhoto?.id) {
+        if (currentActiveState?.activePhoto != null && isPlaying && !controlsPressed && !isScrubbing &&
+            !showMapOptions && accessibility?.calculateRecommendedTimeoutMillis(
+                3000L, containsIcons = true, containsText = true, containsControls = true) == 3000L) {
+            controlsVisible = false
+        }
+    }
     val isPlaybackActive = playbackSession
 
     androidx.compose.runtime.CompositionLocalProvider(
@@ -236,7 +244,8 @@ fun TravelMapView(
                 showMapOptions, onDismissMapOptions,
                 if (playbackSession && controlsVisible) controlsHeight + 4.dp else 8.dp, playbackSpeed, isPlaying)
             if (currentActiveState != null) {
-                PlaybackOverlays(currentActiveState, storyTimeline, tripStartDateIso)
+                PlaybackOverlays(currentActiveState, storyTimeline, tripStartDateIso,
+                    if (controlsVisible) controlsHeight else 0.dp) { isPlaying = false; revealControls() }
             } else {
                 AtlasOverview(storyTimeline, "2D") {
                     playbackProgress = 0f

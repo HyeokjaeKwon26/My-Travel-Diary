@@ -83,7 +83,7 @@ internal class FilmAtlas(
     fun previewCamera(w: Int, h: Int, seconds: Float) =
         camera(w,h,timeline.evaluateAtStoryTime(seconds),seconds,0f)
 
-    private fun camera(w: Int, h: Int, state: TravelPlaybackState, seconds: Float, media: Float): TravelViewportCalculator {
+    private fun rawLens(w: Int, h: Int, state: TravelPlaybackState, seconds: Float): Lens {
         val ratio = w.toDouble() / h
         var lens = lens(state, ratio)
         // Continuity across a stop, a jump and the following departure is camera-only.
@@ -96,6 +96,85 @@ internal class FilmAtlas(
             val f = easeFilm((seconds - start[i] + fade) / (2*fade)).toDouble()
             lens = Lens(GeodesicUtils.interpolate(a.center, b.center, f), exp(ln(a.span)*(1-f)+ln(b.span)*f))
         }
+        return lens
+    }
+
+    private class Track(val fps: Int, n: Int) {
+        val x = DoubleArray(n)
+        val y = DoubleArray(n)
+        val span = DoubleArray(n)
+        val zoom = DoubleArray(n)
+        fun index(t: Float) = (t*fps).roundToInt().coerceIn(x.indices)
+    }
+    private var track: Track? = null
+    private val live = LiveCamera<Lens>()
+    private fun liveLens(w: Int,h: Int,seconds: Float,state: TravelPlaybackState): Lens {
+        val raw = rawLens(w,h,state,seconds)
+        val begin = timeline.titleCard?.durationSeconds ?: 0f
+        val end = max(begin,timeline.totalStoryDurationSeconds-(timeline.endCard?.durationSeconds ?: 0f)-.001f)
+        val center = WebMercator.project(raw.center)
+        var dx = 0.0
+        var dy = 0.0
+        var scale = 0.0
+        live.sample(w,h,seconds,{ time ->
+            val at = time.coerceIn(begin,end)
+            rawLens(w,h,timeline.evaluateAtStoryTime(at),at)
+        }) { frame, weight ->
+            val p = WebMercator.project(frame.center)
+            dx += (CameraRail.unwrap(center.x,p.x)-center.x)*weight
+            dy += (p.y-center.y)*weight
+            scale += ln(frame.span)*weight
+        }
+        val span = exp(scale)
+        val x = center.x + CameraRail.correction(dx,span*.08*w/h)
+        val y = center.y + CameraRail.correction(dy,span*.08)
+        return Lens(WebMercator.unproject(com.traveler.core.common.geo.WorldPoint(x-floor(x),y)),span)
+    }
+
+    fun prepare(w: Int, h: Int, fps: Int, count: Int, stateAt: (Float) -> TravelPlaybackState,
+                mediaAt: (TravelPlaybackState, Float) -> Float, check: (Int) -> Unit) {
+        val path = Track(fps,count)
+        val ratio = w.toDouble()/h
+        val media = DoubleArray(count)
+        for (i in 0 until count) {
+            if (i%32 == 0) check(i)
+            val time = i.toFloat()/fps
+            val state = stateAt(time)
+            val lens = rawLens(w,h,state,time)
+            val p = WebMercator.project(lens.center)
+            path.x[i] = if (i==0) p.x else CameraRail.unwrap(path.x[i-1],p.x)
+            path.y[i] = p.y
+            path.span[i] = ln(lens.span)
+            media[i] = mediaAt(state,time).toDouble()
+        }
+        val x = CameraRail.smooth(path.x,fps)
+        val y = CameraRail.smooth(path.y,fps)
+        val scales = CameraRail.smooth(path.span,fps,.24)
+        val framing = CameraRail.smooth(media,fps,.12)
+        for (i in 0 until count) {
+            val sy = exp(scales[i])
+            val sx = sy * ratio
+            path.x[i] += CameraRail.correction(x[i]-path.x[i],sx*.09)
+            path.y[i] += CameraRail.correction(y[i]-path.y[i],sy*.09)
+            if (w>h) path.x[i] += .29*framing[i]*sx else path.y[i] -= .325*framing[i]*sy
+            path.span[i] = sy
+            path.zoom[i] = com.traveler.feature.map.flat.StreetTilePlan.filmZoom(sx,sy,w,h)
+        }
+        track = path
+    }
+
+    private fun camera(w: Int, h: Int, state: TravelPlaybackState, seconds: Float, media: Float): TravelViewportCalculator {
+        val route = track
+        val ratio = w.toDouble()/h
+        if (route != null) {
+            val i = route.index(seconds)
+            val sy = route.span[i]
+            val sx = sy * ratio
+            val x = route.x[i] - floor(route.x[i])
+            return TravelViewportCalculator(w,h,SafeContentInsets(),x*360-180,
+                x - sx*.5,route.y[i] - sy*.465,sx,sy)
+        }
+        val lens = liveLens(w,h,seconds,state)
         val center = WebMercator.project(lens.center)
         val sy = lens.span
         val sx = sy * ratio
@@ -121,7 +200,9 @@ internal class FilmAtlas(
         val places = renderer.filmBase(c, view, model, light.land, light.water, light.coast)
         if (hasTiles) {
             val layer = c.saveLayerAlpha(0f,0f,w.toFloat(),h.toFloat(),if (light.dark) 48 else 142)
-            streets.draw(c,view)
+            val path = track
+            if (path == null) streets.draw(c,view)
+            else streets.drawFilm(c,view,path.zoom[path.index(seconds)])
             c.restoreToCount(layer)
         }
         grid(c)

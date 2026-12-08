@@ -1,6 +1,10 @@
 package com.traveler.feature.map.flat
 
 import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import kotlin.math.floor
 import androidx.compose.foundation.Canvas as ComposeCanvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
@@ -24,6 +28,36 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 
 /** The same projected footprint is used for streets, routes and video frames. */
 class FlatMapTiles(private val session: StreetMapSession, private val invalidate: (() -> Unit)? = null) {
+    /** Blend premultiplied map pixels only, before labels, route, vehicle and media. */
+    internal fun drawFilm(canvas: Canvas, viewport: TravelViewportCalculator, zoom: Double) {
+        val area = footprint(viewport)
+        val w = viewport.width
+        val h = viewport.height
+        val low = floor(zoom).toInt()
+        val alpha = StreetTilePlan.filmMix(zoom)
+        val a = session.cached(StreetTilePlan.film(area,low))
+        val b = if (alpha==0) a else session.cached(StreetTilePlan.film(area,low+1))
+        fun layer(plan: StreetTilePlan) {
+            if (plan.tiles.isEmpty()) return
+            session.request(plan)
+            session.paint(canvas,area,w,h,plan)
+        }
+        if (alpha==0 || a == b) return layer(a)
+        if (alpha==255) return layer(b)
+        val group = canvas.saveLayer(0f,0f,w.toFloat(),h.toFloat(),null)
+        val first = canvas.saveLayerAlpha(0f,0f,w.toFloat(),h.toFloat(),255-alpha)
+        layer(a)
+        canvas.restoreToCount(first)
+        val sum = Paint().apply {
+            this.alpha = alpha
+            xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
+        }
+        val second = canvas.saveLayer(0f,0f,w.toFloat(),h.toFloat(),sum)
+        layer(b)
+        canvas.restoreToCount(second)
+        canvas.restoreToCount(group)
+    }
+
     private val zoom = StableZoom()
     var mode = MapMotion.BALANCED
     var speed = 1f

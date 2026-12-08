@@ -47,6 +47,11 @@ class TravelVideoRenderer(
     private val atlas = FilmAtlas(mapRenderer, flatTiles, renderModel, timeline,
         streetCacheDirectory?.listFiles()?.any { it.extension == "png" } ?: true)
 
+    internal fun prepareFrames(w: Int, h: Int, fps: Int, count: Int, check: (Int) -> Unit) {
+        clips.outputRate = fps
+        atlas.prepare(w,h,fps,count,::mapState,{ state,time -> direction.shot(state,time).media },check)
+    }
+
     fun renderGlFrame(surface: CodecInputSurface, bitmap: Bitmap, canvas: Canvas, width: Int, height: Int,
                       storySeconds: Float, ptsNs: Long) {
         renderFrame(canvas, width, height, storySeconds)

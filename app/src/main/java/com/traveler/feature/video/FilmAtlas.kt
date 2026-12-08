@@ -80,6 +80,9 @@ internal class FilmAtlas(
         return Lens(center, span(leg) * (.56 + .44*t))
     }
 
+    fun previewCamera(w: Int, h: Int, seconds: Float) =
+        camera(w,h,timeline.evaluateAtStoryTime(seconds),seconds,0f)
+
     private fun camera(w: Int, h: Int, state: TravelPlaybackState, seconds: Float, media: Float): TravelViewportCalculator {
         val ratio = w.toDouble() / h
         var lens = lens(state, ratio)
@@ -91,7 +94,7 @@ internal class FilmAtlas(
             val a = lens(timeline.evaluateAtStoryTime(start[i]-fade), ratio)
             val b = lens(timeline.evaluateAtStoryTime(start[i]+fade), ratio)
             val f = easeFilm((seconds - start[i] + fade) / (2*fade)).toDouble()
-            lens = Lens(GeodesicUtils.interpolate(a.center, b.center, f), a.span + (b.span-a.span)*f)
+            lens = Lens(GeodesicUtils.interpolate(a.center, b.center, f), exp(ln(a.span)*(1-f)+ln(b.span)*f))
         }
         val center = WebMercator.project(lens.center)
         val sy = lens.span
@@ -159,11 +162,19 @@ internal class FilmAtlas(
 
     private fun grid(c: Canvas) {
         val px = view.width / view.spanX
-        val step = 2.0.pow(round(log2(72*unit/px)))
+        val level = log2(72*unit/px)
+        val base = floor(level)
+        val f = easeFilm((level-base).toFloat())
+        gridLevel(c,px,2.0.pow(base),1f-f)
+        gridLevel(c,px,2.0.pow(base+1),f)
+    }
+
+    private fun gridLevel(c: Canvas, px: Double, step: Double, alpha: Float) {
+        if (alpha < .01f) return
         fun start(min: Double) = ((ceil(min/step)*step-min)*px).toFloat()
         val stride = (step*px).toFloat()
         var x = start(view.viewportMinX)
-        val grid = brush(light.ink,.075f,.42f)
+        val grid = brush(light.ink,.075f*alpha,.42f)
         while (x < view.width) { c.drawLine(x,0f,x,view.height.toFloat(),grid); x += stride }
         var y = start(view.viewportMinY)
         while (y < view.height) { c.drawLine(0f,y,view.width.toFloat(),y,grid); y += stride }

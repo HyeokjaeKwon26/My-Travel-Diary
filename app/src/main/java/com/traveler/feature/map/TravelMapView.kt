@@ -226,7 +226,7 @@ fun TravelMapView(
     ) {
         com.traveler.feature.map.flat.FlatMapLayer(renderer, renderModel, storyTimeline, currentActiveState,
             showMapOptions, onDismissMapOptions,
-            if (playbackSession && controlsVisible) controlsHeight + 4.dp else 8.dp)
+            if (playbackSession && controlsVisible) controlsHeight + 4.dp else 8.dp, playbackSpeed, isPlaying)
         if (currentActiveState != null) {
             PlaybackOverlays(currentActiveState, storyTimeline, tripStartDateIso)
         } else {

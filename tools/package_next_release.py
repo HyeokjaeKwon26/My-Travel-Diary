@@ -6,14 +6,13 @@ import shutil
 import subprocess
 import sys
 
-VERSION = "2.8.0"
+VERSION = "2.9.0"
 ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT / "artifacts" / f"next-release-{VERSION}"
 SDK = Path(os.environ.get("ANDROID_HOME", str(Path.home() / "AppData/Local/Android/Sdk")))
-NOTES = """2.8.0
-이동 거리와 방문 날짜를 고려해 여행 사진을 고릅니다. 긴 이동 구간에서도 여러 지점의 사진이 재생됩니다.
-기기에서 사진의 구도와 인물 표정, 장면의 다양성을 분석합니다. 직접 고른 대표 사진은 유지합니다.
-여행 일기에서 자동으로 고른 사진과 선택 이유를 확인할 수 있습니다.
+NOTES = """2.9.0
+여정 재생 중 지도의 확대·축소와 빠른 이동이 자연스럽게 이어지도록 개선했습니다.
+이미 저장된 다음 구간의 지도를 미리 준비합니다. 지도 설정에서 부드러운 재생, 균형, 고화질, 오프라인을 선택할 수 있습니다.
 """
 
 def main():

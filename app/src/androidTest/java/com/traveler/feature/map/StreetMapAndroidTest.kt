@@ -25,6 +25,28 @@ import java.util.concurrent.atomic.AtomicInteger
 @RunWith(AndroidJUnit4::class)
 class StreetMapAndroidTest {
     private val context get()=InstrumentationRegistry.getInstrumentation().targetContext
+    @Test fun cachedLookaheadNeverFetchesAndChildrenCoverZoomOut() {
+        val root=File(context.cacheDir,"motion-${System.nanoTime()}").apply { mkdirs() }
+        val children=(0..1).flatMap { x -> (0..1).map { y -> StreetTile(5,16+x,16+y) } }
+        children.forEach { store(root,it,0) }
+        val count=AtomicInteger()
+        val session=StreetMapSession(context,true,root,connectionFactory={ count.incrementAndGet();error("Speculative network access") })
+        val parent=StreetTilePlan(listOf(StreetTile(4,8,8)),4)
+        val canvasBitmap=Bitmap.createBitmap(256,256,Bitmap.Config.ARGB_8888)
+        try {
+            session.prepareCached(StreetTilePlan(children+StreetTile(5,22,22),5))
+            awaitCondition { session.visibleContent(parent).size==4 }
+            Thread.sleep(400)
+            assertEquals(0,count.get())
+            session.setActive(false)
+            session.request(parent)
+            session.paint(Canvas(canvasBitmap),MapFootprint(.5,.5,.5625,.5625),256,256,parent)
+            for(x in listOf(32,160)) for(y in listOf(32,160)) assertEquals(255,Color.alpha(canvasBitmap.getPixel(x,y)))
+            assertEquals(0,count.get())
+        } finally { session.close();canvasBitmap.recycle();root.deleteRecursively() }
+    }
+
+
     @Test fun cancelledViewportCanBeRequestedAgainWithoutFailureCooldown() {
         val root=File(context.cacheDir,"cancel-revisit-${System.nanoTime()}").apply { mkdirs() }
         val started=java.util.concurrent.CountDownLatch(1)
@@ -121,6 +143,36 @@ class StreetMapAndroidTest {
             session.request(StreetTilePlan(listOf(tiles.first()),15))
             awaitCondition { session.detailCount==1 }
         } finally { session.close();root.deleteRecursively() }
+    }
+
+    @Test fun newDetailFadesOverCachedParentWithoutAnyHoles() {
+        val root=File(context.cacheDir,"fade-${System.nanoTime()}").apply { mkdirs() }
+        val parent=StreetTile(4,8,8)
+        val child=StreetTile(5,16,16)
+        fun solid(tile:StreetTile, color:Int) {
+            val b=Bitmap.createBitmap(256,256,Bitmap.Config.ARGB_8888)
+            b.eraseColor(color)
+            File(root,"${tile.key}.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG,100,it) }
+            b.recycle()
+        }
+        solid(parent,Color.RED);solid(child,Color.BLUE)
+        val session=StreetMapSession(context,true,root,connectionFactory={ error("Offline map") })
+        val image=Bitmap.createBitmap(256,256,Bitmap.Config.ARGB_8888)
+        val area=MapFootprint(.5,.5,.53125,.53125)
+        val plan=StreetTilePlan(listOf(child),5)
+        try {
+            session.setActive(false)
+            session.prepareCached(StreetTilePlan(listOf(parent),4))
+            awaitCondition { parent in session.visibleContent(plan) }
+            session.request(plan)
+            awaitCondition { child in session.visibleContent(plan) }
+            assertTrue(session.paint(Canvas(image),area,256,256,plan,5000))
+            assertEquals(255,Color.alpha(image.getPixel(128,128)))
+            assertTrue(Color.red(image.getPixel(128,128))>180)
+            Thread.sleep(250)
+            assertFalse(session.paint(Canvas(image),area,256,256,plan,210))
+            assertEquals(Color.BLUE,image.getPixel(128,128))
+        } finally { session.close();image.recycle();root.deleteRecursively() }
     }
 
     @Test fun cachedStreetTilesAlignInPortraitAndLandscapeWithoutNetwork() {

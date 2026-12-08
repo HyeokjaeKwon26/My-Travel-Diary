@@ -21,7 +21,15 @@ internal class LocalLines(private val detail: PreparedBasemap) {
     private var nearby = emptyList<PreparedBasemapBoundary>()
 
     fun draw(canvas: Canvas, view: TravelViewportCalculator, land: Int) {
-        if (view.spanX > .021 || view.spanY > .021) return
+        // Ease the bundled layer through the same scale thresholds in either direction.
+        val span=maxOf(view.spanX,view.spanY)
+        if (span >= .021) return
+        fun opacity(value:Double, limit:Double):Float {
+            val t=((limit-value)/(limit*.3)).coerceIn(0.0,1.0)
+            return (t*t*(3-2*t)).toFloat()
+        }
+        val rivers=opacity(span,.021)
+        val roads=min(rivers,opacity(view.spanX,.009))
         val x = view.viewportMinX
         val y = view.viewportMinY
         val right = x + view.spanX
@@ -41,6 +49,8 @@ internal class LocalLines(private val detail: PreparedBasemap) {
             if (!feature.intersectsViewport(x, right, y, bottom)) continue
             val river = feature.boundaryType == "RIVER"
             if (!river && (feature.boundaryType != "ROAD" || view.spanX > .009)) continue
+            val opacity=if (river) rivers else roads
+            if (opacity<=0f) continue
             val shift = if (feature.minWx > right) -1 else if (feature.maxWx < x) 1 else 0
             path.rewind()
             val points = feature.worldCoords
@@ -51,11 +61,13 @@ internal class LocalLines(private val detail: PreparedBasemap) {
             }
             if (!river) {
                 pen.color = if (dark) 0x6643555A else 0x66A18E71
+                pen.alpha=(pen.alpha*opacity).toInt()
                 pen.strokeWidth = 2.8f * density
                 canvas.drawPath(path, pen)
             }
             pen.color = if (river) (if (dark) 0xB45492A6.toInt() else 0xC675A9BF.toInt())
                 else if (dark) 0x855D7372.toInt() else 0xD9FFF9E7.toInt()
+            pen.alpha=(pen.alpha*opacity).toInt()
             pen.strokeWidth = (if (river) 1.45f else 1.65f) * density
             canvas.drawPath(path, pen)
         }

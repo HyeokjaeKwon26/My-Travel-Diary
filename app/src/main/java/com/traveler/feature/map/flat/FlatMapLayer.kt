@@ -3,6 +3,8 @@ package com.traveler.feature.map.flat
 import android.graphics.Canvas
 import androidx.compose.foundation.Canvas as ComposeCanvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,16 +23,60 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.platform.LocalLifecycleOwner
 
 /** The same projected footprint is used for streets, routes and video frames. */
-class FlatMapTiles(private val session: StreetMapSession) {
-    fun draw(canvas: Canvas, viewport: TravelViewportCalculator) {
+class FlatMapTiles(private val session: StreetMapSession, private val invalidate: (() -> Unit)? = null) {
+    private val zoom = StableZoom()
+    var mode = MapMotion.BALANCED
+    var speed = 1f
+    private var currentLevel = -1
+    private var previousLevel = -1
+    private var changeTime = 0L
+    private var nextWarm = 0L
+
+    private fun footprint(viewport: TravelViewportCalculator): MapFootprint {
         val sx = viewport.spanX / viewport.contentW
         val sy = viewport.spanY / viewport.contentH
         val left = viewport.viewportMinX - viewport.insets.left * sx
         val top = viewport.viewportMinY - viewport.insets.top * sy
-        val footprint = MapFootprint(left, top, left + viewport.width * sx, top + viewport.height * sy)
-        val plan = StreetTilePlan.visible(footprint, viewport.width, viewport.height)
+        return MapFootprint(left, top, left + viewport.width * sx, top + viewport.height * sy)
+    }
+
+    fun warm(next: () -> TravelViewportCalculator) {
+        val now = android.os.SystemClock.uptimeMillis()
+        if (now < nextWarm) return
+        nextWarm = now + 180
+        val view = next()
+        session.prepareCached(StreetTilePlan.visible(footprint(view),view.width,view.height,mode.scale(speed)))
+    }
+
+    fun draw(canvas: Canvas, viewport: TravelViewportCalculator) {
+        val area=footprint(viewport)
+        val w=viewport.width
+        val h=viewport.height
+        if (invalidate==null) {
+            val plan=StreetTilePlan.visible(area,w,h)
+            session.request(plan)
+            session.paint(canvas,area,w,h,plan)
+            return
+        }
+        val now=android.os.SystemClock.uptimeMillis()
+        val plan=zoom.plan(area,w,h,mode,speed,now)
         session.request(plan)
-        session.paint(canvas, footprint, viewport.width, viewport.height, plan)
+        if (plan.zoom != currentLevel) {
+            previousLevel=currentLevel.takeIf { kotlin.math.abs(it-plan.zoom)==1 } ?: -1
+            currentLevel=plan.zoom
+            changeTime=now
+        }
+        val duration=mode.fadeMs(speed)
+        val mix=mixProgress(now-changeTime,duration)
+        if (previousLevel>=0 && mix<1f) {
+            // Reproject both levels into today's camera, never fade a screenshot of the vehicle.
+            val previous=StreetTilePlan.visible(area,w,h,fixedZoom=previousLevel)
+            session.paint(canvas,area,w,h,previous)
+            val save=canvas.saveLayerAlpha(0f,0f,w.toFloat(),h.toFloat(),(255*mix).toInt())
+            session.paint(canvas,area,w,h,plan,duration)
+            canvas.restoreToCount(save)
+            invalidate.invoke()
+        } else if (session.paint(canvas,area,w,h,plan,duration)) invalidate.invoke()
     }
 }
 
@@ -38,15 +84,18 @@ class FlatMapTiles(private val session: StreetMapSession) {
 fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
                  timeline: com.traveler.feature.map.story.TravelStoryTimeline,
                  state: TravelPlaybackState?, showOptions: Boolean,
-                 dismissOptions: () -> Unit, controlsInset: Dp) {
+                 dismissOptions: () -> Unit, controlsInset: Dp, playbackSpeed: Float = 1f, playing: Boolean = false) {
     val context = LocalContext.current
     val preferences = remember { context.getSharedPreferences("flat_map_settings", 0) }
     // Existing offline users explicitly opt in to network map requests.
+    var mode by remember { mutableStateOf(MapMotion.restore(preferences.getString("motion", null))) }
     var online by remember { mutableStateOf(preferences.getBoolean("street_detail", false)) }
     var revision by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
     val session = remember { StreetMapSession(context, network = true, changed = { scope.launch { revision++ } }) }
-    val tiles = remember(session) { FlatMapTiles(session) }
+    val tiles = remember(session) { FlatMapTiles(session) {
+        scope.launch { withFrameNanos { revision++ } }
+    } }
     // Live and exported paths share the same distance interpolation and car anchor.
     val atlas = remember(renderer, tiles, model, timeline) {
         com.traveler.feature.video.FilmAtlas(renderer, tiles, model, timeline, hasTiles = true)
@@ -60,7 +109,7 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
         onDispose { lifecycle.removeObserver(observer) }
     }
     // Pausing the journey still lets the currently visible map finish loading.
-    SideEffect { session.setActive(online && foreground) }
+    SideEffect { session.setActive(online && mode != MapMotion.OFFLINE && foreground) }
     LaunchedEffect(renderer) {
         RegionalBasemapCache.ensureLoaded(context.applicationContext)?.let {
             renderer.setPreparedRegionalBasemap(it)
@@ -71,11 +120,20 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
     Box(Modifier.fillMaxSize()) {
         ComposeCanvas(Modifier.fillMaxSize()) {
             @Suppress("UNUSED_VARIABLE") val observed = revision
+            tiles.mode = mode
+            tiles.speed = if (playing) playbackSpeed else 1f
             renderer.streetLayer = tiles::draw
             val w = size.width.toInt()
             val h = size.height.toInt()
             if (w <= 0 || h <= 0) return@ComposeCanvas
             val canvas = drawContext.canvas.nativeCanvas
+            if (foreground && timeline.episodes.isNotEmpty() && (state == null || playing)) {
+                tiles.warm {
+                    val time = if (state == null || state.isTitleCardActive) (timeline.titleCard?.durationSeconds ?: 0f)+.01f
+                        else state.progress * timeline.totalStoryDurationSeconds + mode.leadSeconds(playbackSpeed)
+                    atlas.previewCamera(w,h,time.coerceIn(0f,timeline.totalStoryDurationSeconds))
+                }
+            } else session.prepareCached(null)
             if (state == null || state.isTitleCardActive || state.isEndCardActive) {
                 renderer.render(canvas, w, h, model, null, SafeContentInsets())
             } else {
@@ -93,16 +151,18 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
             color = Color.White, fontSize = 10.sp, lineHeight = 13.sp)
     }
     if (showOptions) AlertDialog(onDismissRequest = dismissOptions,
-        title = { Text("2D map settings") },
-        text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("North stays up. The map follows your journey at an automatic scale. No terrain downloads are needed.")
+        title = { Text("2D 지도 설정") },
+        text = { Column(Modifier.heightIn(max=480.dp).verticalScroll(rememberScrollState()),verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            MapMotionPicker(mode) { mode=it;preferences.edit().putString("motion",it.name).apply() }
+            HorizontalDivider()
+            Text("지도는 북쪽을 위로 두고 이동 구간에 맞춰 자동으로 확대·축소합니다.")
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Internet street detail", Modifier.weight(1f))
-                Switch(checked = online, onCheckedChange = {
+                Text("인터넷 상세 지도", Modifier.weight(1f))
+                Switch(checked = online && mode != MapMotion.OFFLINE, enabled = mode != MapMotion.OFFLINE, onCheckedChange = {
                     online = it; preferences.edit().putBoolean("street_detail", it).apply()
                 })
             }
-            Text("Optional roads and place names use Wi-Fi or mobile data for the visible map. The provider receives your IP address and requested map area. Previously viewed detail is cached (up to 96 MB).")
-            Text("Missing detail always uses the built-in map. Videos use cached detail without downloading maps during export. Photos and Timeline files stay on this device.")
-        } }, confirmButton = { TextButton(onClick = dismissOptions) { Text("Done") } })
+            Text("인터넷 상세 지도를 켜면 현재 보이는 지역만 요청합니다. 지도 제공자에게 IP 주소와 요청 지역이 전달됩니다. 저장 공간은 최대 96MB입니다.", fontSize=12.sp)
+            Text("다음 구간과 저장 영상은 기기의 지도 자료만 사용합니다.", fontSize=12.sp)
+        } }, confirmButton = { TextButton(onClick = dismissOptions) { Text("완료") } })
 }

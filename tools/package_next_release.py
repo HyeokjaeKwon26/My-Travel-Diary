@@ -6,13 +6,14 @@ import shutil
 import subprocess
 import sys
 
-VERSION = "3.0.0"
+VERSION = "3.0.1"
 ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT / "artifacts" / f"next-release-{VERSION}"
 SDK = Path(os.environ.get("ANDROID_HOME", str(Path.home() / "AppData/Local/Android/Sdk")))
-NOTES = """3.0.0
-영상을 만들기 전에 경로 전체의 카메라 위치와 확대율을 계산합니다. 지도 전환을 부드럽게 하고 급커브에서 카메라 흔들림을 줄였습니다.
-지원 기기에서는 영상 만들기에서 60 fps를 선택할 수 있습니다. 기존 앱을 삭제하지 말고 그대로 업데이트하세요.
+NOTES = """3.0.1
+여정 재생을 X로 닫았다가 다시 시작해도 음악이 재생됩니다.
+사진전에서 자동 상영을 누르면 피아노곡 ‘빛이 머문 자리’가 흐릅니다. 음악은 저장한 HTML에서도 재생되며 사진전 설정에서 뺄 수 있습니다.
+기존 앱을 삭제하지 말고 그대로 업데이트하세요.
 """
 
 def main():

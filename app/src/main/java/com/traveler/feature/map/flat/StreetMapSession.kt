@@ -293,6 +293,8 @@ class StreetMapSession(context:Context,private val network:Boolean=false,
         }
     }
 
+    internal var paintedStreet = false
+
     fun paint(canvas:Canvas,w:MapFootprint,width:Int,height:Int,plan:StreetTilePlan,fadeMs:Long=0): Boolean {
         synchronized(lock) {
             val paint = Paint(Paint.FILTER_BITMAP_FLAG)
@@ -313,6 +315,7 @@ class StreetMapSession(context:Context,private val network:Boolean=false,
                 val sy=(region.y-source.y*factor)*step
                 val src=Rect(sx.toInt(),sy.toInt(),ceil(sx+step).toInt(),ceil(sy+step).toInt())
                 paint.alpha=alpha
+                if (alpha > 0) paintedStreet = true
                 canvas.drawBitmap(bitmap,src,RectF(left,top,left+sideX,top+sideY),paint)
             }
             for (tile in plan.tiles) {

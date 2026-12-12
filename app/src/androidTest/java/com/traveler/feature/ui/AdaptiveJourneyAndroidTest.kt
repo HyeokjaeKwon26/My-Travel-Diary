@@ -36,7 +36,7 @@ class AdaptiveJourneyAndroidTest {
         context.getSharedPreferences("flat_map_settings",0).edit().putBoolean("street_detail",internet).commit()
     }
     @Test fun datesArePickedFromCalendar() {
-        compose.onNodeWithText("New Travel Story",useUnmergedTree=true).performClick()
+        compose.onNodeWithContentDescription("New Trip",useUnmergedTree=true).performClick()
         compose.onNodeWithText("Select dates",substring=true).performScrollTo().performClick()
         compose.onNodeWithText("Select travel dates").assertIsDisplayed()
         device.takeScreenshot(File(context.getExternalFilesDir(null),"rc5-calendar.png"))

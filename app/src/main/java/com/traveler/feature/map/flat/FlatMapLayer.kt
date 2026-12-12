@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.traveler.feature.map.renderer.*
@@ -118,8 +117,9 @@ class FlatMapTiles(private val session: StreetMapSession, private val invalidate
 fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
                  timeline: com.traveler.feature.map.story.TravelStoryTimeline,
                  state: TravelPlaybackState?, showOptions: Boolean,
-                 dismissOptions: () -> Unit, controlsInset: Dp, playbackSpeed: Float = 1f, playing: Boolean = false) {
+                 dismissOptions: () -> Unit, playbackSpeed: Float = 1f, playing: Boolean = false) {
     val context = LocalContext.current
+    val sources = com.traveler.feature.map.LocalMapSources.current
     val theme = com.traveler.feature.map.LocalMapTheme.current
     val art = remember(theme) { if (theme.styled) com.traveler.feature.map.MapArt(context,theme) else null }
     val preferences = remember { context.getSharedPreferences("flat_map_settings", 0) }
@@ -157,6 +157,7 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
     Box(Modifier.fillMaxSize()) {
         ComposeCanvas(Modifier.fillMaxSize()) {
             @Suppress("UNUSED_VARIABLE") val observed = revision
+            session.paintedStreet = false
             tiles.mode = mode
             tiles.speed = if (playing) playbackSpeed else 1f
             art?.ecology = environment.current?.frame(state)
@@ -183,11 +184,8 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
                 val shot = com.traveler.feature.video.FilmShot(sun, "", "", "", seconds, 0f, state.progress, 0f, 0f)
                 atlas.draw(canvas, w, h, state, seconds, shot, live = true)
             }
+            sources?.streets?.value = session.paintedStreet
         }
-        Text("N ↑ · © OpenStreetMap contributors · Natural Earth" + if (theme.styled) " · GeoNames · Mapzen / USGS" else "",
-            modifier = Modifier.align(Alignment.BottomStart).padding(start = 10.dp, end = if (state == null) 130.dp else 10.dp, bottom = controlsInset)
-                .background(Color(0xDE101A22), androidx.compose.foundation.shape.RoundedCornerShape(9.dp)).padding(horizontal = 8.dp, vertical = 5.dp),
-            color = Color.White, fontSize = 10.sp, lineHeight = 13.sp)
     }
     if (showOptions) AlertDialog(onDismissRequest = dismissOptions,
         title = { Text("2D 지도 설정") },

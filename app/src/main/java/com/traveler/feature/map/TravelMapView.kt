@@ -54,6 +54,9 @@ fun TravelMapView(
     onToggleFullscreen: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
+    val journey = LocalDiaryJourney.current
+    val sources = remember { MapSources() }
+    var resumeAfterInfo by remember { mutableStateOf(false) }
     var mapTheme by remember { mutableStateOf(ThemeTarget.PLAYBACK.read(context)) }
     val setTheme: (JourneyTheme) -> Unit = {
         mapTheme = it
@@ -87,6 +90,7 @@ fun TravelMapView(
         )
     }
 
+    SideEffect { renderer.diary = journey }
     val storyTimeline = remember(renderModel) {
         com.traveler.feature.map.story.TravelStoryTimeline.build(renderModel, com.traveler.core.media.StoryDurationProfile.STANDARD,
             titleCard=com.traveler.feature.map.story.StoryTitleCard("", ""),
@@ -127,6 +131,21 @@ fun TravelMapView(
     fun toggleControls() {
         if (controlsVisible && isPlaying && !isScrubbing) controlsVisible = false
         else revealControls()
+    }
+    LaunchedEffect(journey, journey?.request, storyTimeline) {
+        val request = journey?.request ?: return@LaunchedEffect
+        val start = request.at?.let { storyTimeline.progressFor(it.episode, it.time) } ?: journey.resume()
+        playbackProgress = start
+        timeTracker.seekTo(start)
+        if (isPlaying) timeTracker.start(start)
+        playbackSession = true
+        isPlaying = true
+        revealControls()
+        journey.request = null
+    }
+    DisposableEffect(journey, playbackSession, isPlaying) {
+        val active = playbackSession
+        onDispose { if (active) journey?.save(playbackProgress) }
     }
     LaunchedEffect(isPlaying, playbackSession, fullscreen, showMapOptions) { revealControls() }
     LaunchedEffect(controlsVisible, controlsInteraction, controlsPressed, isScrubbing, isPlaying, showMapOptions) {
@@ -228,7 +247,7 @@ fun TravelMapView(
     val isPlaybackActive = playbackSession
 
     androidx.compose.runtime.CompositionLocalProvider(
-        LocalMapTheme provides mapTheme, LocalThemeChange provides setTheme
+        LocalMapTheme provides mapTheme, LocalThemeChange provides setTheme, LocalMapSources provides sources
     ) {
         Box(
             // Flat Canvas stays inside the playback area, including during fullscreen changes.
@@ -241,12 +260,12 @@ fun TravelMapView(
                 }
         ) {
             com.traveler.feature.map.flat.FlatMapLayer(renderer, renderModel, storyTimeline, currentActiveState,
-                showMapOptions, onDismissMapOptions,
-                if (playbackSession && controlsVisible) controlsHeight + 4.dp else 8.dp, playbackSpeed, isPlaying)
+                showMapOptions, onDismissMapOptions, playbackSpeed, isPlaying)
             if (currentActiveState != null) {
                 PlaybackOverlays(currentActiveState, storyTimeline, tripStartDateIso,
                     if (controlsVisible) controlsHeight else 0.dp) { isPlaying = false; revealControls() }
             } else {
+                if (journey != null) DiaryPins(journey)
                 AtlasOverview(storyTimeline, "2D") {
                     playbackProgress = 0f
                     timeTracker.seekTo(0f)
@@ -255,6 +274,11 @@ fun TravelMapView(
                     revealControls()
                 }
             }
+
+            MapSourceButton(sources, Modifier.align(Alignment.BottomStart)
+                .padding(start = 6.dp, bottom = if (playbackSession && controlsVisible) controlsHeight + 2.dp else 6.dp),
+                onOpen = { resumeAfterInfo = isPlaying; isPlaying = false },
+                onClose = { if (resumeAfterInfo && playbackSession) isPlaying = true; resumeAfterInfo = false })
 
             // Live UI only: hiding controls must never change timeline, camera or export frames.
             AnimatedVisibility(
@@ -304,6 +328,7 @@ fun TravelMapView(
                     },
                     onFullscreen = { revealControls(); onToggleFullscreen?.invoke() },
                     onClose = {
+                        journey?.save(playbackProgress)
                         isPlaying = false; playbackSession = false
                         if (fullscreen) onToggleFullscreen?.invoke()
                         soundtrackPlayer.stop(); timeTracker.pause(); timeTracker.seekTo(0f); playbackProgress = 0f

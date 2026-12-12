@@ -9,15 +9,15 @@ import shutil
 import subprocess
 import sys
 
-VERSION = "3.5.0"
+VERSION = "4.0.0"
 ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT / "artifacts" / f"next-release-{VERSION}"
 SDK = Path(os.environ.get("ANDROID_HOME", str(Path.home() / "AppData/Local/Android/Sdk")))
-NOTES = """3.5.0
-다섯 가지 지도 테마에서 현재 지역을 크게 표시합니다. 주변 도시와 산 이름도 지도에 표시합니다.
-여정 재생과 MP4에 실제 고도에 따른 지형의 명암을 반영했습니다.
-사진전 자동 상영 중에는 음악이 흐르고 화면이 켜져 있습니다.
-기존 앱을 삭제하지 말고 그대로 업데이트하세요.
+NOTES = """4.0.0
+세계 지도와 지구본에서 여행을 둘러보고 연도별 통계를 확인하세요.
+사진만으로 여행을 만들고, 내 취향과 지난 여행에 맞춘 추억을 만나 보세요.
+고른 사진으로 지도와 위치 정보 없는 화보 PDF와 음악 영상을 만들 수 있습니다.
+기존 앱 위에 설치하세요.
 """
 
 def verify_environment(project, apk):

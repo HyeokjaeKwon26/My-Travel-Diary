@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.core.view.WindowCompat
@@ -103,7 +104,7 @@ class WorldJourneyAndroidTest {
         return trip to TravelMapRenderModel(listOf(a, b), listOf(leg), images)
     }
 
-    private fun screenshot(file: File) {
+    private fun screenshot(file: File, portrait: Boolean) {
         compose.onNodeWithTag("playback-seek").assertIsDisplayed()
         compose.waitUntil(45_000) {
             compose.onAllNodesWithText("지도를 준비하고 있습니다").fetchSemanticsNodes().isEmpty()
@@ -120,7 +121,7 @@ class WorldJourneyAndroidTest {
                 val sample = IntArray(32 * 14) { i ->
                     bitmap.getPixel(bitmap.width * (i % 32 + 1) / 33, bitmap.height * (i / 32 + 2) / 21)
                 }
-                matches = if (bitmap.width > bitmap.height && sample.distinct().size > 12 &&
+                matches = if ((bitmap.width < bitmap.height) == portrait && sample.distinct().size > 12 &&
                     sample.contentEquals(last)) matches + 1 else 0
                 last = sample
                 if (matches >= 2) {
@@ -165,6 +166,16 @@ class WorldJourneyAndroidTest {
         val state = TravelStoryTimeline.build(model).evaluate(.5f)
         assertNull(gazetteer.label(state.copy(currentVisit=model.visits.first().copy(placeName="Private place"))))
         assertNull(gazetteer.label(state.copy(isTitleCardActive=true)))
+        assertNull(gazetteer.country(state.copy(isEndCardActive=true)))
+        assertEquals("대한민국",gazetteer.country(state))
+        assertNull(gazetteer.country(state.copy(currentVisit=model.visits.first().copy(placeName="Private place"))))
+        assertEquals("일본",gazetteer.country(state.copy(currentPosition=GeoPoint(35.6895,139.6917))))
+        val light = com.traveler.feature.map.environment.ReliefLight.get(context).Sampler()
+        // Two samples less than a metre apart must agree across a 10-degree tile edge.
+        for (lat in listOf(37.72,48.32,-7.1,0.0)) for (lon in listOf(-180,10,130,180)) {
+            val x = (lon+180)/360.0
+            assertTrue(kotlin.math.abs(light.light(x-.00000001,lat,true)-light.light(x+.00000001,lat,true))<=1)
+        }
     }
 
     @Test fun captureWorldJourneys() {
@@ -179,8 +190,9 @@ class WorldJourneyAndroidTest {
         val previousTheme = ThemeTarget.PLAYBACK.read(context)
         try {
             prefs.edit().putString("motion", "OFFLINE").apply()
-            device.setOrientationLeft()
-            compose.waitUntil(15_000) { device.displayWidth > device.displayHeight }
+            val portrait = args.getString("portrait") == "true"
+            if (portrait) device.setOrientationNatural() else device.setOrientationLeft()
+            compose.waitUntil(15_000) { (device.displayWidth < device.displayHeight) == portrait }
             for (s in selected) {
                 val (trip, model) = journey(s)
                 val cover = EnvironmentStore.base(context)
@@ -213,11 +225,17 @@ class WorldJourneyAndroidTest {
                 if (s.id == "realm") compose.waitUntil(12000) {
                     compose.onAllNodesWithText("강원",substring = true).fetchSemanticsNodes().isNotEmpty()
                 }
-                screenshot(File(dir, "world-${s.id}.png"))
+                compose.waitUntil(15000) {
+                    compose.onAllNodesWithTag("journey-region").fetchSemanticsNodes().isNotEmpty()
+                }
+                compose.onNodeWithTag("journey-region").assertIsDisplayed()
+                screenshot(File(dir, "world-${s.id}.png"), portrait)
                 // Dispose the live renderer before allocating the offscreen movie renderer.
                 compose.activityRule.scenario.onActivity { it.setContent {} }
                 compose.waitForIdle()
-                movie(s, trip, model, File(dir, "world-${s.id}.mp4"))
+                if (args.getString("stillOnly") != "true") {
+                    movie(s, trip, model, File(dir, "world-${s.id}.mp4"))
+                }
             }
         } finally {
             prefs.edit().putString("motion", previousMotion).apply()

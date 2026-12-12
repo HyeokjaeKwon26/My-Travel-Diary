@@ -181,10 +181,10 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
                 val seconds = state.progress * timeline.totalStoryDurationSeconds
                 // Photo placement belongs to the live HUD, not the film's side-by-side composition.
                 val shot = com.traveler.feature.video.FilmShot(sun, "", "", "", seconds, 0f, state.progress, 0f, 0f)
-                atlas.draw(canvas, w, h, state, seconds, shot)
+                atlas.draw(canvas, w, h, state, seconds, shot, live = true)
             }
         }
-        Text("N ↑ · © OpenStreetMap contributors · Natural Earth" + if (theme.styled) " · Mapzen / USGS" else "",
+        Text("N ↑ · © OpenStreetMap contributors · Natural Earth" + if (theme.styled) " · GeoNames · Mapzen / USGS" else "",
             modifier = Modifier.align(Alignment.BottomStart).padding(start = 10.dp, end = if (state == null) 130.dp else 10.dp, bottom = controlsInset)
                 .background(Color(0xDE101A22), androidx.compose.foundation.shape.RoundedCornerShape(9.dp)).padding(horizontal = 8.dp, vertical = 5.dp),
             color = Color.White, fontSize = 10.sp, lineHeight = 13.sp)

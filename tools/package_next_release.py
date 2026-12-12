@@ -9,14 +9,14 @@ import shutil
 import subprocess
 import sys
 
-VERSION = "3.4.0"
+VERSION = "3.5.0"
 ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT / "artifacts" / f"next-release-{VERSION}"
 SDK = Path(os.environ.get("ANDROID_HOME", str(Path.home() / "AppData/Local/Android/Sdk")))
-NOTES = """3.4.0
-여정 재생과 MP4에서 사진을 가운데 크게 보여줍니다. 재생 중 사진을 누르면 전체 화면으로 볼 수 있습니다.
-다섯 가지 지도 테마에 오프라인 지역 이름을 표시합니다.
-사진전을 자동 상영하는 동안 화면이 켜져 있고 ‘창가의 여행’이 함께 재생됩니다. HTML에도 항상 음악이 들어갑니다.
+NOTES = """3.5.0
+다섯 가지 지도 테마에서 현재 지역을 크게 표시합니다. 주변 도시와 산 이름도 지도에 표시합니다.
+여정 재생과 MP4에 실제 고도에 따른 지형의 명암을 반영했습니다.
+사진전 자동 상영 중에는 음악이 흐르고 화면이 켜져 있습니다.
 기존 앱을 삭제하지 말고 그대로 업데이트하세요.
 """
 
@@ -26,7 +26,10 @@ def verify_environment(project, apk):
     lengths = {"world.bin": 3600 * 1800, "zones.bin": 3600 * 1800 * 2,
                "normals.bin": 720 * 360 * 24}
     with zipfile.ZipFile(apk) as package:
-        for name in ["places/regions.bin", "photo_exhibition.html"]:
+        if package.getinfo("assets/environment/world.hshade").compress_type != zipfile.ZIP_STORED:
+            raise ValueError("Relief data must support direct access")
+        for name in ["places/regions.bin", "places/localities.bin", "places/countries.txt",
+                     "environment/world.hshade", "environment/grain.bin", "photo_exhibition.html"]:
             if package.read("assets/" + name) != (assets.parent / name).read_bytes():
                 raise ValueError(f"{apk.name} contains a stale {name}")
         for name in [*lengths, "manifest.json"]:

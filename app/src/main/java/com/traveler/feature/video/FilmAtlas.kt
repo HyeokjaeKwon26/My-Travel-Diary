@@ -195,7 +195,7 @@ internal class FilmAtlas(
         return ink
     }
 
-    fun draw(c: Canvas, w: Int, h: Int, state: TravelPlaybackState, seconds: Float, shot: FilmShot) {
+    fun draw(c: Canvas, w: Int, h: Int, state: TravelPlaybackState, seconds: Float, shot: FilmShot, live: Boolean = false) {
         unit = min(w,h)/360f
         light = shot.light
         view = camera(w,h,state,seconds,shot.media)
@@ -235,10 +235,11 @@ internal class FilmAtlas(
                 c.drawCircle(vx,vy,2.3f*unit,brush(light.land))
             }
             val name = visit.placeName ?: continue
-            if (visit != state.currentVisit && name != "Private place" && name != "Stop")
+            if (theme == null && visit != state.currentVisit && name != "Private place" && name != "Stop")
                 label(c,vx,vy,name,true)
         }
-        if (shot.media < .15f) for (city in places) {
+        if (shot.media < .15f) renderer.art?.lettering?.flat(c,view,model,state,film = !live,symbols = true)
+        if (theme == null && shot.media < .15f) for (city in places) {
             if (city.rank > 4 || bounds.size > 12 || city.name in names ||
                 shot.title.contains(city.name,ignoreCase=true)) continue
             val wx = city.wx + round(view.viewportMinX + view.spanX*.5 - city.wx)

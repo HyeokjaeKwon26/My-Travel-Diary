@@ -9,15 +9,16 @@ import shutil
 import subprocess
 import sys
 
-VERSION = "5.0.0"
+VERSION = "5.5.0"
 ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT / "artifacts" / f"next-release-{VERSION}"
 SDK = Path(os.environ.get("ANDROID_HOME", str(Path.home() / "AppData/Local/Android/Sdk")))
-NOTES = """5.0.0
-지도를 확대하거나 축소할 때 장면이 부드럽게 이어지도록 개선했습니다.
-작업 메뉴에서 일반 재분석과 전체 재구성을 선택할 수 있습니다.
-전체 여행 재분석이 끝나면 서재의 시작 버튼과 완료 알림이 사라집니다.
-기존 앱을 지우지 말고 업데이트하세요.
+NOTES = """5.5.0
+사진을 다시 고를 때 변경안을 비교하고 일부만 적용하거나 직전 분석을 되돌릴 수 있습니다.
+여행별 백업 상태를 확인하고 큰 여행은 분할 백업으로 저장하세요.
+영상의 사진 전환을 음악에 맞추거나, 공개할 사진에서 특정 장소 주변을 제외할 수 있습니다.
+세계 지도에서 연간 영상과 포스터를 만들고 여행 회고를 작성하세요.
+기존 앱을 삭제하지 말고 사용 중인 앱과 같은 종류의 APK로 업데이트하세요.
 """
 
 def verify_environment(project, apk):
@@ -46,7 +47,13 @@ def verify_environment(project, apk):
 
 
 def main():
+    import argparse
+    parser = argparse.ArgumentParser(description="Verify signed release packages and generate update manifests.")
+    parser.add_argument("--edition", choices=("2D", "3D"))
+    args = parser.parse_args()
     for edition, project in [("2D", ROOT), ("3D", ROOT.parent / "Traveler3D")]:
+        if args.edition and edition != args.edition:
+            continue
         destination = DESTINATION / edition
         destination.mkdir(parents=True, exist_ok=True)
         source = project / "app/build/outputs/apk/release/app-release.apk"

@@ -95,6 +95,10 @@ class StreetMapSession(context:Context,private val network:Boolean=false,
     }
 
     /** A tile arrival outside the viewport must not rebuild the entire 3D surface. */
+    internal fun exactCoverage(plan: StreetTilePlan): Float = synchronized(lock) {
+        plan.tiles.count { it in bitmaps }.toFloat() / maxOf(1,plan.tiles.size)
+    }
+
     internal fun visibleContent(plan: StreetTilePlan): Set<StreetTile> = synchronized(lock) {
         buildSet {
             for (tile in plan.tiles) {

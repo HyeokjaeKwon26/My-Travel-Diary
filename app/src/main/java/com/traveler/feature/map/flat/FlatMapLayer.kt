@@ -65,6 +65,8 @@ class FlatMapTiles(private val session: StreetMapSession, private val invalidate
     private var currentLevel = -1
     private var previousLevel = -1
     private var changeTime = 0L
+    private var waitingLevel = -1
+    private var waitStarted = 0L
     private var nextWarm = 0L
 
     private fun footprint(viewport: TravelViewportCalculator): MapFootprint {
@@ -104,11 +106,20 @@ class FlatMapTiles(private val session: StreetMapSession, private val invalidate
         val plan=zoom.plan(area,w,h,mode,speed,now)
         session.request(plan)
         // Start the dissolve when data arrives, not when the request is issued.
-        if (plan.zoom != currentLevel && currentLevel >= 0 && session.visibleContent(plan).isEmpty()) {
+        if (plan.zoom != currentLevel && currentLevel >= 0) {
+            if (waitingLevel != plan.zoom) { waitingLevel=plan.zoom; waitStarted=now }
             val fallback = StreetTilePlan.visible(area,w,h,fixedZoom=currentLevel)
-            session.paint(canvas,area,w,h,fallback)
-            return
+            // A single low-resolution ancestor should not displace the last complete level.
+            val ready = session.exactCoverage(plan)
+            val held = now - waitStarted
+            if (session.visibleContent(plan).isEmpty() ||
+                (ready < .65f && held < mode.fadeMs(speed).coerceAtMost(360L) && session.exactCoverage(fallback) > ready)) {
+                session.paint(canvas,area,w,h,fallback)
+                if (held<360L && ready>0f) invalidate.invoke()
+                return
+            }
         }
+        waitingLevel = -1
         if (plan.zoom != currentLevel) {
             previousLevel=currentLevel
             currentLevel=plan.zoom
@@ -121,7 +132,7 @@ class FlatMapTiles(private val session: StreetMapSession, private val invalidate
             val previous=StreetTilePlan.visible(area,w,h,fixedZoom=previousLevel)
             session.paint(canvas,area,w,h,previous)
             val save=canvas.saveLayerAlpha(0f,0f,w.toFloat(),h.toFloat(),(255*mix).toInt())
-            session.paint(canvas,area,w,h,plan)
+            session.paint(canvas,area,w,h,plan,duration)
             canvas.restoreToCount(save)
             invalidate.invoke()
         } else if (session.paint(canvas,area,w,h,plan,duration)) invalidate.invoke()

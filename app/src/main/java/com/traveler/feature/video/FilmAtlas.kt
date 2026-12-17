@@ -40,12 +40,10 @@ internal class FilmAtlas(
         (ep as? StoryEpisode.MovementEpisode)?.takeUnless { it.segment.isRecordingGap }?.let(::FilmCourse)
     }
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
-    private val serif = Typeface.create("serif", Typeface.NORMAL)
     private val point = FloatArray(2)
     private val path = Path()
     private val bounds = mutableListOf<RectF>()
     private val start = FloatArray(timeline.episodes.size)
-    private val names = model.visits.mapNotNull { it.placeName }.toHashSet()
     private var unit = 1f
     private var light = FilmLight.PAPER
     private lateinit var view: TravelViewportCalculator
@@ -195,6 +193,7 @@ internal class FilmAtlas(
             x - sx*.5,route.y[i] - sy*.465,sx,sy))
     }
 
+    private val ground=com.traveler.feature.map.flat.GroundWindow()
     private val theme get() = renderer.art?.theme
 
     private fun brush(color: Int, alpha: Float = 1f, thickness: Float = 0f): Paint {
@@ -211,7 +210,7 @@ internal class FilmAtlas(
         unit = min(w,h)/360f
         light = shot.light
         view = camera(w,h,state,seconds,shot.media)
-        val places = renderer.filmBase(c, view, model, theme?.land ?: light.land, theme?.water ?: light.water, theme?.ink ?: light.coast)
+        ground.draw(c, view, renderer, model, theme?.land ?: light.land, theme?.water ?: light.water, theme?.ink ?: light.coast)
         // Live and MP4 use the same vector source, below labels and the route.
         if (live) streets.draw(c,view)
         streets.geometry(c,view)
@@ -242,19 +241,9 @@ internal class FilmAtlas(
                 c.drawCircle(vx,vy,3.6f*unit,brush(theme?.ink ?: light.ink,.86f))
                 c.drawCircle(vx,vy,2.3f*unit,brush(light.land))
             }
-            val name = visit.placeName ?: continue
-            if (theme == null && visit != state.currentVisit && name != "Private place" && name != "Stop")
-                label(c,vx,vy,name,true)
         }
-        if (shot.media < .15f) renderer.art?.lettering?.flat(c,view,model,state,film = !live,symbols = true)
-        if (theme == null && shot.media < .15f) for (city in places) {
-            if (city.rank > 4 || bounds.size > 12 || city.name in names ||
-                shot.title.contains(city.name,ignoreCase=true)) continue
-            val wx = city.wx + round(view.viewportMinX + view.spanX*.5 - city.wx)
-            val cx = ((wx - view.viewportMinX) / view.spanX * w).toFloat()
-            val cy = ((city.wy - view.viewportMinY) / view.spanY * h).toFloat()
-            if (cx in 0f..w.toFloat() && cy in 0f..h.toFloat()) label(c,cx,cy,city.name,false)
-        }
+        if (shot.media < .15f) (renderer.art?.lettering ?: renderer.publicNames)?.flat(
+            c,view,model,state,film = !live,symbols = theme!=null)
         if (!state.isRecordingGap && (state.currentVisit != null || state.currentSegment != null))
             vehicle(c,x,y,state,seconds)
     }
@@ -319,32 +308,6 @@ internal class FilmAtlas(
         }
         brush(light.ink,.52f,1.35f).pathEffect = DashPathEffect(floatArrayOf(.7f*unit,4.4f*unit),0f)
         c.drawPath(path,ink)
-    }
-
-    private fun label(c: Canvas, x: Float, y: Float, text: String, primary: Boolean) {
-        ink.typeface = when {
-            !primary -> Typeface.DEFAULT
-            theme == com.traveler.feature.map.JourneyTheme.PIXEL -> Typeface.MONOSPACE
-            theme == com.traveler.feature.map.JourneyTheme.MINI -> Typeface.DEFAULT_BOLD
-            else -> serif
-        }
-        ink.textSize = unit * if (primary) 14f else 9f
-        ink.textAlign = Paint.Align.CENTER
-        val half = ink.measureText(text)/2f
-        if (half > view.width * .25f) return
-        for (sign in intArrayOf(-1,1)) {
-            val cy = y + sign * (if (primary && theme != null && sign<0) 55 else if (primary) 20 else 10) * unit
-            val rect = RectF(x-half-5*unit,cy-ink.textSize*.7f,x+half+5*unit,cy+ink.textSize*.7f)
-            if (rect.left < 9*unit || rect.right > view.width - 9*unit ||
-                rect.top < 46*unit || rect.bottom > view.height - 92*unit ||
-                bounds.any { RectF.intersects(rect,it) }) continue
-            val base = cy - (ink.ascent()+ink.descent())*.5f
-            c.drawText(text,x,base,brush(theme?.land ?: light.land,.78f,2.2f))
-            c.drawText(text,x,base,brush(theme?.ink ?: light.ink,if (primary) 1f else .65f))
-            if (!primary) c.drawCircle(x,y,unit*1.25f,brush(light.ink,.54f))
-            bounds += rect
-            break
-        }
     }
 
     private fun vehicle(c: Canvas, x: Float, y: Float, state: TravelPlaybackState, time: Float) {

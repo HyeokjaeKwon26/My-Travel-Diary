@@ -68,6 +68,7 @@ class TravelVideoEncoder private constructor(
         var inputSurface: Surface? = null
         var codecInputSurface: CodecInputSurface? = null
         var reusableBitmap: android.graphics.Bitmap? = null
+        var frames: CanvasPipeline? = null
         var muxer: MediaMuxer? = null
         var soundtrack: ClipAudioMixer? = null
         var isMuxerStarted = false
@@ -218,6 +219,9 @@ class TravelVideoEncoder private constructor(
                 }
             }
 
+            if (renderer!=null && reel==null && Runtime.getRuntime().maxMemory()>=192L*1024*1024) {
+                frames=CanvasPipeline(renderer, reusableBitmap, width, height, fps, totalFrames)
+            }
             // 4. Main Render & Encode Frame Loop (P0-01, P0-02)
             for (frameIndex in 0 until totalFrames) {
                 coroutineContext.ensureActive()
@@ -229,7 +233,9 @@ class TravelVideoEncoder private constructor(
                 val framePtsNs = frameIndex.toLong() * 1_000_000_000L / fps.toLong()
 
                 // Render into reusable canvas/bitmap and submit via EGL with explicit PTS
-                if (reel == null) {
+                if (frames!=null) {
+                    codecInputSurface.drawFrame(frames.consume(frameIndex),framePtsNs)
+                } else if (reel == null) {
                     requireNotNull(renderer).renderGlFrame(codecInputSurface, reusableBitmap, reusableCanvas, width, height, storyTimeSeconds, framePtsNs)
                 } else {
                     reel.draw(reusableCanvas, storyTimeSeconds)
@@ -243,7 +249,8 @@ class TravelVideoEncoder private constructor(
                 }
 
                 // Drain video encoder outputs
-                var vOutIdx = videoEncoder.dequeueOutputBuffer(vBufferInfo, 10_000L)
+                // Keep the codec busy between frames. EOS is drained with a bounded wait below.
+                var vOutIdx = videoEncoder.dequeueOutputBuffer(vBufferInfo, 0L)
                 while (vOutIdx >= 0 || vOutIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                     if (vOutIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                         if (videoTrackIndex < 0) {
@@ -350,6 +357,7 @@ class TravelVideoEncoder private constructor(
                 throw e
             }
         } finally {
+            frames?.close()
             runCatching { soundtrack?.close() }
             try {
                 if (isMuxerStarted) {

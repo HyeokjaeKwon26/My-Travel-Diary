@@ -33,6 +33,7 @@ class TravelVideoRenderer(
 ) {
     internal var environment: com.traveler.feature.map.environment.TripEnvironment? = null
     private val mapRenderer = TravelMapRenderer(basemapStream).apply {
+        if (!mapTheme.styled) publicNames = com.traveler.feature.map.MapLettering(context,mapTheme)
         if (mapTheme.styled) art = com.traveler.feature.map.MapArt(context,mapTheme)
         localLines = com.traveler.feature.map.renderer.LocalLines(
             com.traveler.feature.map.renderer.BundledBasemapCache.load(context).second)
@@ -51,6 +52,7 @@ class TravelVideoRenderer(
     private val streetMaps = com.traveler.feature.map.flat.StreetMapSession(context,
         cacheDirectory=streetCacheDirectory ?: java.io.File(context.cacheDir,"street_maps_v1"), theme=mapTheme,vectorOnly=true)
     private val flatTiles = com.traveler.feature.map.flat.FlatMapTiles(streetMaps)
+    init { (mapRenderer.art?.lettering ?: mapRenderer.publicNames)?.detail=streetMaps.geo }
     private val atlas = FilmAtlas(mapRenderer, flatTiles, renderModel, timeline,
         streetCacheDirectory?.listFiles()?.any { it.extension == "png" } ?: true)
 
@@ -79,7 +81,7 @@ class TravelVideoRenderer(
     private val shutterPaint = Paint().apply { alpha = 93 }
     private val filmTitles = FilmTitles()
     private val direction = FilmDirection(timeline, tripStartDateIso)
-    private val regions = if (mapTheme.styled) com.traveler.feature.map.JourneyPlaces.load(context) else null
+    private val regions = com.traveler.feature.map.JourneyPlaces.load(context)
     private val overlay = FilmOverlay()
 
     fun renderFrame(canvas: Canvas, width: Int, height: Int, storyTimeSeconds: Float, renderMap: Boolean = true) {
@@ -130,7 +132,7 @@ class TravelVideoRenderer(
                 }
                 val media = shot.photo?.let(::decode)
                 val prior = if (shot.crossfade < 1f) shot.previousPhoto?.let(::decode) else null
-                overlay.draw(canvas,width,height,shot,media,prior,true,regions?.label(state),regions?.country(state))
+                overlay.draw(canvas,width,height,shot,media,prior,true,regions.label(state),regions.country(state))
             }
         }
         // Keep the attribution on every map frame, including the dissolves.

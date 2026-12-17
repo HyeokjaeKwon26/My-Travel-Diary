@@ -9,15 +9,15 @@ import shutil
 import subprocess
 import sys
 
-VERSION = "6.0.0"
+VERSION = "7.0.0"
 ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT / "artifacts" / f"next-release-{VERSION}"
 SDK = Path(os.environ.get("ANDROID_HOME", str(Path.home() / "AppData/Local/Android/Sdk")))
-NOTES = """6.0.0
-기본 지도와 테마에 같은 해안선과 호수를 그립니다.
-여행 일기에서 지도 설정 → 오프라인 지도를 열어 여행에 필요한 구역만 받아 두세요. 저장한 지도는 여정 재생과 영상 제작에 함께 쓰입니다.
-확대와 축소 사이에 도로와 건물이 서서히 나타나고 재생 중에는 새 지도 조각을 불러오지 않습니다.
-기존 앱을 삭제하지 말고 사용 중인 앱과 같은 종류의 APK로 업데이트하세요.
+NOTES = """7.0.0
+기본 지도에도 주변 도시와 현재 지역이 표시됩니다.
+지도 설정 → 오프라인 지도 → 경로 상세 지도 저장에서 방문지와 주요 구간의 도로, 건물과 지명을 받을 수 있습니다.
+재생과 영상 제작에서 지도 배경을 다시 그리는 작업을 줄였습니다.
+기존 앱을 삭제하지 말고 같은 종류의 앱으로 업데이트하세요.
 """
 
 def verify_environment(project, apk):

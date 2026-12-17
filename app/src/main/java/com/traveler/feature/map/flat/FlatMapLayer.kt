@@ -80,7 +80,7 @@ class FlatMapTiles(private val session: StreetMapSession, private val invalidate
     fun warm(next: () -> TravelViewportCalculator) {
         val now = android.os.SystemClock.uptimeMillis()
         if (now < nextWarm) return
-        nextWarm = now + 180
+        nextWarm = now + if (speed>=4f) 90 else 160
         val view = next()
         session.prepareCached(StreetTilePlan.visible(footprint(view),view.width,view.height,mode.scale(speed)))
     }
@@ -151,6 +151,9 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
     val context = LocalContext.current
     val sources = com.traveler.feature.map.LocalMapSources.current
     val theme = com.traveler.feature.map.LocalMapTheme.current
+    val lettering = remember(context) {
+        com.traveler.feature.map.MapLettering(context, com.traveler.feature.map.JourneyTheme.ORIGINAL)
+    }
     val art = remember(theme) { if (theme.styled) com.traveler.feature.map.MapArt(context,theme) else null }
     val lighting=remember(timeline) { com.traveler.feature.video.LightTrack(timeline) }
     val preferences = remember { context.getSharedPreferences("flat_map_settings", 0) }
@@ -162,7 +165,7 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
     var revision by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
     DisposableEffect(art) { onDispose { art?.stop() } }
-    val session = remember(theme) { StreetMapSession(context, network = true, theme = theme, vectorOnly = true, changed = { scope.launch { revision++ } }) }
+    val session = remember(theme,charts?.generation) { StreetMapSession(context, network = true, theme = theme, vectorOnly = true, changed = { scope.launch { revision++ } }) }
     val tiles = remember(session) { FlatMapTiles(session) {
         scope.launch { withFrameNanos { revision++ } }
     } }
@@ -170,7 +173,7 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
     val atlas = remember(renderer, tiles, model, timeline) {
         com.traveler.feature.video.FilmAtlas(renderer, tiles, model, timeline, hasTiles = true)
     }
-    DisposableEffect(session) { onDispose { renderer.art = null; renderer.streetLayer = null; renderer.geometryLayer = null; session.close() } }
+    DisposableEffect(session) { onDispose { renderer.publicNames = null; renderer.art = null; renderer.streetLayer = null; renderer.geometryLayer = null; session.close() } }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var foreground by remember(lifecycle) { mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) }
     DisposableEffect(lifecycle) {
@@ -195,6 +198,8 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
             tiles.speed = if (playing) playbackSpeed else 1f
             art?.ecology = environment.current?.frame(state)
             renderer.chart = charts
+            (art?.lettering ?: lettering).detail = session.geo
+            renderer.publicNames = lettering
             renderer.art = art
             renderer.streetLayer = tiles::draw
             val w = size.width.toInt()

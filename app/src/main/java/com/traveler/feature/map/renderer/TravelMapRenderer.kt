@@ -247,7 +247,9 @@ class TravelMapRenderer(
     private val placedCityLabels = HashSet<String>()
 
     private var preparedWorldBasemap: PreparedBasemap? = null
+    private val geoPaths=WorldPathIndex()
     internal var chart: com.traveler.feature.map.environment.ChartLayer? = null
+    internal var publicNames: com.traveler.feature.map.MapLettering? = null
     internal var art: com.traveler.feature.map.MapArt? = null
     internal var localLines: LocalLines? = null
     private var preparedRegionalBasemap: PreparedBasemap? = null
@@ -492,7 +494,7 @@ class TravelMapRenderer(
             )
         }
 
-        if (playbackState == null && width > 0 && height > 0) diary?.project { point ->
+        if (!baseOnly && playbackState == null && width > 0 && height > 0) diary?.project { point ->
             viewport.toScreen(point.latitude, point.longitude, reusableCoords)
             androidx.compose.ui.geometry.Offset(reusableCoords[0] / width, reusableCoords[1] / height)
         }
@@ -525,7 +527,9 @@ class TravelMapRenderer(
             art?.prepare(vpMinX-insetsLeft/scaleX, vpMinY-insetsTop/scaleY,
                 viewport.contentW/viewport.spanX, minOf(width,height).toFloat())
             // 3A. Land & Lakes Polygons
-            for (poly in activeBasemap.polygons) {
+            val covered=chart?.covers(vpMinX-insetsLeft/scaleX,vpMinY-insetsTop/scaleY,
+                width/scaleX.toDouble(),height/scaleY.toDouble()) == true
+            if (!covered) for (poly in activeBasemap.polygons) {
                 if (!poly.intersectsViewport(vpMinX, vpMaxX, vpMinY, vpMaxY)) continue
                 val fillPaint = if (poly.isLake) lakePaint else basemapPaint
 
@@ -542,19 +546,8 @@ class TravelMapRenderer(
                     }
 
                     reusablePath.reset()
-                    reusablePath.moveTo(
-                        insetsLeft + (coords[0] + shiftX - vMinX) * scaleX,
-                        insetsTop + (coords[1] - vMinY) * scaleY
-                    )
-                    var i = 2
-                    while (i < len) {
-                        reusablePath.lineTo(
-                            insetsLeft + (coords[i] + shiftX - vMinX) * scaleX,
-                            insetsTop + (coords[i + 1] - vMinY) * scaleY
-                        )
-                        i += 2
-                    }
-                    reusablePath.close()
+                    geoPaths.append(reusablePath,coords, vpMinX-shiftX-insetsLeft/scaleX,
+                        vpMinY-insetsTop/scaleY,scaleX.toDouble(),scaleY.toDouble(),width,height,true)
                     canvas.drawPath(reusablePath, fillPaint)
                     if (!poly.isLake) art?.paintLand(canvas,reusablePath)
                     canvas.drawPath(reusablePath, coastlinePaint)
@@ -579,18 +572,8 @@ class TravelMapRenderer(
                 }
 
                 reusablePath.reset()
-                reusablePath.moveTo(
-                    insetsLeft + (coords[0] + shiftX - vMinX) * scaleX,
-                    insetsTop + (coords[1] - vMinY) * scaleY
-                )
-                var i = 2
-                while (i < len) {
-                    reusablePath.lineTo(
-                        insetsLeft + (coords[i] + shiftX - vMinX) * scaleX,
-                        insetsTop + (coords[i + 1] - vMinY) * scaleY
-                    )
-                    i += 2
-                }
+                geoPaths.append(reusablePath,coords, vpMinX-shiftX-insetsLeft/scaleX,
+                    vpMinY-insetsTop/scaleY,scaleX.toDouble(),scaleY.toDouble(),width,height,false)
                 val isCountry = boundary.boundaryType == "ADMIN_0"
                 canvas.drawPath(reusablePath, if (isCountry) countryBoundaryPaint else stateBoundaryPaint)
             }
@@ -713,9 +696,9 @@ class TravelMapRenderer(
             canvas.drawCircle(vx, vy, 9f, pinFillPaint)
         }
 
-        val mapArt = art
-        if (mapArt != null) {
-            mapArt.lettering.flat(canvas,viewport,renderModel,playbackState,film = false,symbols = false)
+        val type = art?.lettering ?: publicNames
+        if (type != null) {
+            type.flat(canvas,viewport,renderModel,playbackState,film = false,symbols = false)
         } else {
             placedLabelBounds.clear()
             placedCityLabels.clear()

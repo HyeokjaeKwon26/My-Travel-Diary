@@ -9,15 +9,14 @@ import shutil
 import subprocess
 import sys
 
-VERSION = "5.5.0"
+VERSION = "6.0.0"
 ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT / "artifacts" / f"next-release-{VERSION}"
 SDK = Path(os.environ.get("ANDROID_HOME", str(Path.home() / "AppData/Local/Android/Sdk")))
-NOTES = """5.5.0
-사진을 다시 고를 때 변경안을 비교하고 일부만 적용하거나 직전 분석을 되돌릴 수 있습니다.
-여행별 백업 상태를 확인하고 큰 여행은 분할 백업으로 저장하세요.
-영상의 사진 전환을 음악에 맞추거나, 공개할 사진에서 특정 장소 주변을 제외할 수 있습니다.
-세계 지도에서 연간 영상과 포스터를 만들고 여행 회고를 작성하세요.
+NOTES = """6.0.0
+기본 지도와 테마에 같은 해안선과 호수를 그립니다.
+여행 일기에서 지도 설정 → 오프라인 지도를 열어 여행에 필요한 구역만 받아 두세요. 저장한 지도는 여정 재생과 영상 제작에 함께 쓰입니다.
+확대와 축소 사이에 도로와 건물이 서서히 나타나고 재생 중에는 새 지도 조각을 불러오지 않습니다.
 기존 앱을 삭제하지 말고 사용 중인 앱과 같은 종류의 APK로 업데이트하세요.
 """
 
@@ -30,7 +29,8 @@ def verify_environment(project, apk):
         if package.getinfo("assets/environment/world.hshade").compress_type != zipfile.ZIP_STORED:
             raise ValueError("Relief data must support direct access")
         for name in ["world.gaz", "place_sources.txt", "places/regions.bin", "places/localities.bin", "places/countries.txt",
-                     "environment/world.hshade", "environment/grain.bin", "photo_exhibition.html"]:
+                     "environment/world.hshade", "environment/grain.bin", "photo_exhibition.html",
+                     "charts/index.tsv", "charts/LICENSE.TXT", "charts/COPYINGv3", "charts/COPYING.LESSERv3"]:
             if package.read("assets/" + name) != (assets.parent / name).read_bytes():
                 raise ValueError(f"{apk.name} contains a stale {name}")
         for name in [*lengths, "manifest.json"]:

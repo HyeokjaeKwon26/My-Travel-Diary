@@ -96,6 +96,10 @@ class FlatMapTiles(private val session: StreetMapSession, private val invalidate
         val area=footprint(viewport)
         val w=viewport.width
         val h=viewport.height
+        if(session.vectorOnly) {
+            if(invalidate!=null) session.request(zoom.plan(area,w,h,mode,speed,android.os.SystemClock.uptimeMillis()))
+            return
+        }
         if (invalidate==null) {
             val plan=StreetTilePlan.visible(area,w,h)
             session.request(plan)
@@ -148,15 +152,17 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
     val sources = com.traveler.feature.map.LocalMapSources.current
     val theme = com.traveler.feature.map.LocalMapTheme.current
     val art = remember(theme) { if (theme.styled) com.traveler.feature.map.MapArt(context,theme) else null }
+    val lighting=remember(timeline) { com.traveler.feature.video.LightTrack(timeline) }
     val preferences = remember { context.getSharedPreferences("flat_map_settings", 0) }
     // Existing offline users explicitly opt in to network map requests.
     var mode by remember { mutableStateOf(MapMotion.restore(preferences.getString("motion", null))) }
+    val charts = com.traveler.feature.map.environment.rememberCharts(model,playing,mode==MapMotion.OFFLINE)
     val environment = com.traveler.feature.map.environment.rememberEnvironment(model,theme.styled,mode==MapMotion.OFFLINE,playing)
     var online by remember { mutableStateOf(preferences.getBoolean("street_detail", false)) }
     var revision by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
     DisposableEffect(art) { onDispose { art?.stop() } }
-    val session = remember(theme) { StreetMapSession(context, network = true, theme = theme, changed = { scope.launch { revision++ } }) }
+    val session = remember(theme) { StreetMapSession(context, network = true, theme = theme, vectorOnly = true, changed = { scope.launch { revision++ } }) }
     val tiles = remember(session) { FlatMapTiles(session) {
         scope.launch { withFrameNanos { revision++ } }
     } }
@@ -173,7 +179,7 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
         onDispose { lifecycle.removeObserver(observer) }
     }
     // Pausing the journey still lets the currently visible map finish loading.
-    SideEffect { session.setActive(online && mode != MapMotion.OFFLINE && foreground) }
+    SideEffect { session.setActive(online && mode != MapMotion.OFFLINE && foreground && !playing) }
     LaunchedEffect(renderer) {
         RegionalBasemapCache.ensureLoaded(context.applicationContext)?.let {
             renderer.setPreparedRegionalBasemap(it)
@@ -188,6 +194,7 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
             tiles.mode = mode
             tiles.speed = if (playing) playbackSpeed else 1f
             art?.ecology = environment.current?.frame(state)
+            renderer.chart = charts
             renderer.art = art
             renderer.streetLayer = tiles::draw
             val w = size.width.toInt()
@@ -205,9 +212,8 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
                 renderer.geometryLayer = tiles::geometry
                 renderer.render(canvas, w, h, model, null, SafeContentInsets())
             } else {
-                val pt = state.currentPosition
-                val sun = com.traveler.feature.video.FilmLight.at(state.storyTimeMs, pt.latitude, pt.longitude)
                 val seconds = state.progress * timeline.totalStoryDurationSeconds
+                val sun = lighting.at(seconds)
                 // Photo placement belongs to the live HUD, not the film's side-by-side composition.
                 val shot = com.traveler.feature.video.FilmShot(sun, "", "", "", seconds, 0f, state.progress, 0f, 0f)
                 atlas.draw(canvas, w, h, state, seconds, shot, live = true)
@@ -219,20 +225,16 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
         title = { Text("2D 지도 설정") },
         text = { Column(Modifier.heightIn(max=480.dp).verticalScroll(rememberScrollState()),verticalArrangement = Arrangement.spacedBy(12.dp)) {
             com.traveler.feature.map.ThemePicker()
+            com.traveler.feature.map.environment.ChartPanel(model,mode==MapMotion.OFFLINE)
             com.traveler.feature.map.environment.EnvironmentPanel(environment, mode==MapMotion.OFFLINE)
             MapMotionPicker(mode) { mode=it;preferences.edit().putString("motion",it.name).apply() }
             HorizontalDivider()
             Text("지도는 북쪽을 위로 두고 이동 구간에 맞춰 자동으로 확대·축소합니다.")
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("인터넷 상세 지도", Modifier.weight(1f))
-                Switch(checked = online && mode != MapMotion.OFFLINE, enabled = mode != MapMotion.OFFLINE, onCheckedChange = {
-                    online = it; preferences.edit().putBoolean("street_detail", it).apply()
-                })
-            }
-            if (theme.styled) com.traveler.feature.map.environment.DetailSwitch(online,mode==MapMotion.OFFLINE) {
+
+            com.traveler.feature.map.environment.DetailSwitch(online,mode==MapMotion.OFFLINE) {
                 online=true;preferences.edit().putBoolean("street_detail",true).apply()
             }
-            Text("인터넷 상세 지도를 켜면 현재 보이는 지역만 요청합니다. 지도 제공자에게 IP 주소와 요청 지역이 전달됩니다. 저장 공간은 최대 96MB입니다.", fontSize=12.sp)
+            Text("상세 지도를 켜면 일시 정지 중에 보이는 지역을 준비합니다. 이동 중에는 저장된 자료만 읽습니다.", fontSize=12.sp)
             Text("다음 구간과 저장 영상은 기기의 지도 자료만 사용합니다.", fontSize=12.sp)
         } }, confirmButton = { TextButton(onClick = dismissOptions) { Text("완료") } })
 }

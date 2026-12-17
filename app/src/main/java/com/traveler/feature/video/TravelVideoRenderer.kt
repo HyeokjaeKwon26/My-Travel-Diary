@@ -33,11 +33,11 @@ class TravelVideoRenderer(
 ) {
     internal var environment: com.traveler.feature.map.environment.TripEnvironment? = null
     private val mapRenderer = TravelMapRenderer(basemapStream).apply {
-        if (mapTheme.styled) {
-            art = com.traveler.feature.map.MapArt(context,mapTheme)
-            localLines = com.traveler.feature.map.renderer.LocalLines(
-                com.traveler.feature.map.renderer.BundledBasemapCache.load(context).second)
-        }
+        if (mapTheme.styled) art = com.traveler.feature.map.MapArt(context,mapTheme)
+        localLines = com.traveler.feature.map.renderer.LocalLines(
+            com.traveler.feature.map.renderer.BundledBasemapCache.load(context).second)
+        chart = com.traveler.feature.map.environment.ChartLayer(
+            com.traveler.feature.map.environment.ChartStore.snapshot(context))
         RegionalBasemapCache.preparedRegionalBasemap?.let { setPreparedRegionalBasemap(it) }
     }
     private val clips = ClipFrameReader(context)
@@ -49,7 +49,7 @@ class TravelVideoRenderer(
         }
     }
     private val streetMaps = com.traveler.feature.map.flat.StreetMapSession(context,
-        cacheDirectory=streetCacheDirectory ?: java.io.File(context.cacheDir,"street_maps_v1"), theme=mapTheme)
+        cacheDirectory=streetCacheDirectory ?: java.io.File(context.cacheDir,"street_maps_v1"), theme=mapTheme,vectorOnly=true)
     private val flatTiles = com.traveler.feature.map.flat.FlatMapTiles(streetMaps)
     private val atlas = FilmAtlas(mapRenderer, flatTiles, renderModel, timeline,
         streetCacheDirectory?.listFiles()?.any { it.extension == "png" } ?: true)

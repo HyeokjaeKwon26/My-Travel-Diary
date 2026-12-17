@@ -5,8 +5,8 @@
 ## 한국어
 
 - 타임라인 파일, 사진 분석, 여행 재생과 영상 생성은 기기에서 처리합니다. 타임라인 파일이나 사진 원본을 업로드하는 서비스는 없습니다.
-- **Internet street detail은 기본적으로 꺼져 있습니다.** 지도 설정에서 켜면 현재 화면에 필요한 OpenStreetMap 타일을 Wi-Fi 또는 모바일 데이터로 요청합니다. 공급자는 IP 주소와 요청 지역을 나타내는 타일 좌표를 받습니다. 전체 여행의 도로 타일을 일괄 다운로드하지 않습니다.
-- 지도 캐시는 최대 96 MiB이며 공급자의 캐시 만료 규칙을 따릅니다. 캐시가 없으면 내장 지도가 표시됩니다. 영상에는 제작 시작 시점에 저장된 도로 타일을 사용합니다.
+- 기본 지도와 테마는 **인터넷 상세 지도** 설정을 공유합니다. 새로 설치하면 꺼져 있습니다.
+- 상세 도로는 최대 64 MiB까지 임시 저장합니다. 오프라인 지도 구역은 따로 관리합니다.
 - 기기에 내장된 ML Kit로 장면과 얼굴을 분석합니다. 앱은 사진별 얼굴 수와 표정 등을 반영한 종합 점수를 기기에 저장합니다. 얼굴 좌표를 저장하거나 인물의 신원을 식별하지 않습니다. SDK는 기기·앱·성능·사용 진단 정보를 전송할 수 있습니다. 이는 사진 원본 업로드와 다릅니다. [Google의 데이터 공개 안내](https://developers.google.com/ml-kit/android-data-disclosure)를 참고하세요.
 - 사진 선택 결과는 앱 내부에 저장하지만 원본 사진을 복사하지 않습니다. 갤러리 원본 삭제나 접근 권한 변경으로 사진이 보이지 않을 수 있습니다. 이미 저장한 MP4는 독립된 파일입니다.
 - 여행 백업에는 위치 기록과 사진 연결 정보가 포함되며 원본 사진은 포함되지 않습니다. 앱 삭제 전 백업과 원본을 따로 보관하세요. 복원은 기존 여행을 덮어쓰지 않고 새 여행을 만듭니다.
@@ -16,7 +16,7 @@
 
 Timeline import, photo analysis, playback and video creation run on your device. The app has no service for uploading Timeline files or original photos.
 
-**Internet street detail is off by default.** Enabling it requests visible-area tiles from OpenStreetMap over Wi-Fi or mobile data. The provider receives your IP address and tile coordinates revealing the requested area. The app does not bulk-download street tiles for a whole trip. The 96 MiB cache follows provider expiry rules; missing detail falls back to the bundled map. Export uses the street tiles cached at the start of rendering.
+The default map and themes share one optional street layer. The app keeps the 64 MiB vector cache separate from saved regional maps.
 
 Bundled ML Kit models analyze scenes and faces locally. The app stores a face count and an aggregate portrait score for each analyzed photo on the device. It does not save facial coordinates or identify people. The SDK may send device, app, performance and usage diagnostics, separate from photo contents; see [Google's disclosure](https://developers.google.com/ml-kit/android-data-disclosure).
 
@@ -24,7 +24,7 @@ Saved photo choices are not copies of original images. Gallery deletion or permi
 
 Generalizing place names does not hide routes, map labels or information inside images. Review exports before sharing. You choose recipients in the Android sharesheet.
 
-Map attribution and policy: [OpenStreetMap copyright](https://www.openstreetmap.org/copyright) · [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [OpenFreeMap](https://openfreemap.org/).
 
 ## 앱 내 업데이트 (New 2.1.0)
 
@@ -49,11 +49,11 @@ When you download a model manually or start a library scan that downloads missin
 
 ## 테마 상세 지도와 사진 재구성 · 5.0.0
 
-**테마 상세 지도**는 기본적으로 꺼져 있습니다. 켜면 [OpenFreeMap](https://openfreemap.org/)에 IP 주소와 화면에 보이는 지도 구역의 타일 좌표가 전달됩니다. 앱은 도로·물길·건물 등 지도 자료를 최대 64MiB까지 별도로 저장합니다. 오프라인 재생과 영상 제작에는 저장된 자료만 사용합니다.
+**인터넷 상세 지도**는 기본적으로 꺼져 있습니다. 켜면 [OpenFreeMap](https://openfreemap.org/)에 IP 주소와 화면에 보이는 지도 구역의 타일 좌표가 전달됩니다. 앱은 도로·물길·건물 등 지도 자료를 최대 64MiB까지 별도로 저장합니다. 오프라인 재생과 영상 제작에는 저장된 자료만 사용합니다.
 
 **전체 재구성**은 접근을 허용한 갤러리에서 여행 기간에 촬영한 사진을 찾아 기기에서 분석합니다. 변경안을 확인하고 적용해야 여행에 반영됩니다. **일반 재분석**은 이미 등록한 사진만 처리합니다.
 
-The optional theme detail layer is off by default. When enabled, OpenFreeMap receives your IP address and the tile coordinates of the visible area. The app caches up to 64 MiB of vector data. Offline playback and exports use cached data only. Full reconstruction scans accessible gallery photos from the trip dates on your device and waits for confirmation before applying changes. Standard reanalysis uses only photos already in the trip.
+The optional detail layer is off by default. When enabled, OpenFreeMap receives your IP address and the tile coordinates of the visible area. The app caches up to 64 MiB of vector data. Offline playback and exports use cached data only. Full reconstruction scans accessible gallery photos from the trip dates on your device and waits for confirmation before applying changes. Standard reanalysis uses only photos already in the trip.
 
 [OpenFreeMap](https://openfreemap.org/) · © [OpenMapTiles](https://openmaptiles.org/) · © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
 
@@ -64,3 +64,13 @@ The optional theme detail layer is off by default. When enabled, OpenFreeMap rec
 공개 전 위치 보호에서는 선택한 반경 안의 사진과 GPS를 확인할 수 없는 사진을 제외합니다. 사진 자체에 보이는 사람, 주소, 간판은 가리지 않습니다. 직전 재분석과 재구성을 되돌릴 정보는 앱 내부에 저장합니다. 분할 백업은 원본과 여행 기록을 암호화하지 않고 선택한 폴더에 저장합니다. 폴더를 공유하면 위치와 사진이 공개될 수 있습니다.
 
 Travel retrospectives use the trip index and existing on-device photo classifications. No external generative service receives the draft. The protected photo editor excludes photos in the chosen areas and those without confirmed GPS. Faces and text in photographs remain visible. The app retains a local revision for undo. Folder backups include unencrypted originals and travel records. Keep the entire folder private.
+
+## 6.0.0 · 오프라인 지도와 인터넷 상세 지도
+
+**지도 받기**를 누르거나 자동 준비를 켜면 [GitHub Releases](https://github.com/HyeokjaeKwon26/My-Travel-Diary-Maps/releases/tag/charts-v1.0.0)에 접속합니다. GitHub와 파일 전송 서버는 IP 주소와 요청한 구역 번호를 받습니다. 어느 지역을 여행했는지 추정할 수 있습니다. 경로와 사진을 전송하지 않습니다. 앱은 파일의 SHA-256을 확인한 뒤 기기의 앱 전용 폴더에 저장합니다. 여행 백업에는 이 파일을 넣지 않습니다.
+
+**인터넷 상세 지도**를 켜면 재생을 멈추고 지도를 볼 때 OpenFreeMap에서 현재 화면의 지도를 받습니다. 기존 버전에서 테마 상세 지도를 허용했다면 이 설정이 기본 지도에도 적용됩니다.
+
+On manual download or optional automatic preparation, GitHub and its delivery servers receive the IP address and coarse region IDs. Those IDs can reveal a general area. The phone selects the regions locally and sends neither the track nor the photos. The app verifies the files, keeps them in private storage and excludes them from trip backups. Remove them through the offline map panel.
+
+When enabled, street detail requests visible vector tiles from OpenFreeMap while playback is paused. Consent previously granted for theme detail also applies to the default map.

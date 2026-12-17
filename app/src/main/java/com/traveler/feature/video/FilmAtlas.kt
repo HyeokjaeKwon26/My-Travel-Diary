@@ -212,14 +212,10 @@ internal class FilmAtlas(
         light = shot.light
         view = camera(w,h,state,seconds,shot.media)
         val places = renderer.filmBase(c, view, model, theme?.land ?: light.land, theme?.water ?: light.water, theme?.ink ?: light.coast)
-        if (hasTiles) {
-            val layer = c.saveLayerAlpha(0f,0f,w.toFloat(),h.toFloat(),if (theme != null) 99 else if (light.dark) 48 else 142)
-            val path = track
-            if (path == null) streets.draw(c,view)
-            else streets.drawFilm(c,view,path.zoom[path.index(seconds)])
-            c.restoreToCount(layer)
-        }
-        if (theme == null) grid(c) else streets.geometry(c,view)
+        // Live and MP4 use the same vector source, below labels and the route.
+        if (live) streets.draw(c,view)
+        streets.geometry(c,view)
+        if (theme == null) grid(c)
         bounds.clear()
         project(state.currentPosition)
         val x = point[0]

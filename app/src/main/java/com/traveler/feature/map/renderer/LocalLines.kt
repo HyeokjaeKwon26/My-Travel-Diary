@@ -20,7 +20,7 @@ internal class LocalLines(private val detail: PreparedBasemap) {
     private var south = 0.0
     private var nearby = emptyList<PreparedBasemapBoundary>()
 
-    fun draw(canvas: Canvas, view: TravelViewportCalculator, land: Int, art: com.traveler.feature.map.MapArt? = null) {
+    fun draw(canvas: Canvas, view: TravelViewportCalculator, land: Int, art: com.traveler.feature.map.MapArt? = null, riverWeight:Float=1f) {
         // Ease the bundled layer through the same scale thresholds in either direction.
         val span=maxOf(view.spanX,view.spanY)
         if (span >= .021) return
@@ -42,14 +42,15 @@ internal class LocalLines(private val detail: PreparedBasemap) {
             nearby = detail.boundaries.filter { it.intersectsViewport(west, east, north, south) }
         }
         val density = min(view.width, view.height) / 360f
-        val dark = Color.green(land) < 120
+        val dusk = com.traveler.feature.video.easeFilm((190f-Color.green(land))/135f)
+        fun tint(day:Int, night:Int)=com.traveler.feature.video.mixInk(day,night,dusk)
         val sx = view.contentW / view.spanX
         val sy = view.contentH / view.spanY
         for (feature in nearby) {
             if (!feature.intersectsViewport(x, right, y, bottom)) continue
             val river = feature.boundaryType == "RIVER"
             if (!river && (feature.boundaryType != "ROAD" || view.spanX > .009)) continue
-            val opacity=if (river) rivers else roads
+            val opacity=if (river) rivers*riverWeight else roads
             if (opacity<=0f) continue
             val shift = if (feature.minWx > right) -1 else if (feature.maxWx < x) 1 else 0
             path.rewind()
@@ -64,13 +65,13 @@ internal class LocalLines(private val detail: PreparedBasemap) {
                 continue
             }
             if (!river) {
-                pen.color = if (dark) 0x6643555A else 0x66A18E71
+                pen.color = tint(0x66A18E71,0x6643555A)
                 pen.alpha=(pen.alpha*opacity).toInt()
                 pen.strokeWidth = 2.8f * density
                 canvas.drawPath(path, pen)
             }
-            pen.color = if (river) (if (dark) 0xB45492A6.toInt() else 0xC675A9BF.toInt())
-                else if (dark) 0x855D7372.toInt() else 0xD9FFF9E7.toInt()
+            pen.color = if (river) tint(0xC675A9BF.toInt(),0xB45492A6.toInt())
+                else tint(0xD9FFF9E7.toInt(),0x855D7372.toInt())
             pen.alpha=(pen.alpha*opacity).toInt()
             pen.strokeWidth = (if (river) 1.45f else 1.65f) * density
             canvas.drawPath(path, pen)

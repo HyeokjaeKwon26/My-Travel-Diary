@@ -317,7 +317,7 @@ fun TravelMapView(
                     },
                     onSpeed = {
                         revealControls()
-                        val speeds = listOf(.5f, 1f, 1.5f, 2f, 3f)
+                        val speeds = listOf(.5f, 1f, 1.5f, 2f, 3f, 4f, 8f)
                         playbackSpeed = speeds[(speeds.indexOf(playbackSpeed) + 1) % speeds.size]
                         timeTracker.playbackSpeed = playbackSpeed
                     },

@@ -4,10 +4,10 @@
 
 ---
 
-## 1. Current map sources (1.1.0-rc1)
+## 1. Current map sources (6.0.0)
 
 - The bundled regional geography and reference roads come from Natural Earth public-domain data. The source manifest and checksums are in [cartography-sources.json](cartography-sources.json). `tools/build_flat_cartography.py` builds `assets/basemap_3d.bin.gz`; the inherited filename names a binary data format, not a 3D renderer. AAPT packages it as `basemap_3d.bin`. The app draws it with a flat Canvas.
-- Optional street detail uses [OpenStreetMap standard raster tiles](https://operations.osmfoundation.org/policies/tiles/) from `tile.openstreetmap.org`, with [OpenStreetMap contributor attribution](https://www.openstreetmap.org/copyright). It is disabled by default. Only the visible area is requested, with an identifying User-Agent, server expiry/conditional requests, bounded caching, and backoff. No route prefetch or offline map packs are offered.
+- The default map and themes use [OpenFreeMap](https://openfreemap.org/) vector tiles for optional streets and buildings. © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), © [OpenMapTiles](https://openmaptiles.org/). The app limits requests to the visible area while paused.
 - Export uses a frozen copy of previously cached detail without network downloads. Bundled geography is always drawn beneath missing detail. The app is not a navigation product.
 
 The tables below document the original bundled world-map generation. Their historical sizes and hashes are not checksums for the newer binary asset.
@@ -55,3 +55,8 @@ To regenerate these assets, run the following commands from the repository root 
     python tools/build_places.py cache app/src/main/assets/places
     python tools/build_theme_geography.py cache app/src/main/assets
     python tools/build_ground_grain.py app/src/main/assets/environment
+
+
+## 6.0.0 · Regional shorelines
+
+At close scales, optional [regional files and builder](https://github.com/HyeokjaeKwon26/My-Travel-Diary-Maps/releases/tag/charts-v1.0.0) supply shorelines, lakes and river lines from [GSHHG 2.3.7](https://www.soest.hawaii.edu/pwessel/gshhg/) by Paul Wessel and Walter H. F. Smith, with WDBII rivers. See the source notice and LGPL license in [assets/charts](../app/src/main/assets/charts/). The app uses a 16 by 16 Mercator grid. Each region contains 256 indexed cells. Coordinates wrap at the antimeridian. At wider scales the renderer blends back to bundled geography. Administrative boundaries remain generalized. These data are unsuitable for navigation.

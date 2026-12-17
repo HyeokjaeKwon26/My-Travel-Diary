@@ -1,0 +1,104 @@
+{
+  "edition": "2D",
+  "checks": {
+    "tests": 437,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "lint": "0 errors, 163 warnings",
+    "coast": 0.0003987,
+    "unmatched": 0
+  },
+  "live": {
+    "5.5.0": {
+      "frames": 285,
+      "black_or_white": 0,
+      "flat": 0,
+      "pulses": 0,
+      "mean_luma": 196.0,
+      "min_sd": 9.004
+    },
+    "6.0.0": {
+      "frames": 529,
+      "black_or_white": 0,
+      "flat": 0,
+      "pulses": 0,
+      "mean_luma": 198.8,
+      "min_sd": 8.978
+    },
+    "6.0.0_saved_regions": {
+      "frames": 341,
+      "black_or_white": 0,
+      "flat": 0,
+      "pulses": 0,
+      "mean_luma": 195.4,
+      "min_sd": 8.405
+    }
+  },
+  "movies": {
+    "shutter": [
+      "1280x720",
+      "30",
+      133
+    ],
+    "grid": [
+      "1280x720",
+      "30",
+      133
+    ],
+    "premium": [
+      "1920x1080",
+      "30",
+      133
+    ],
+    "smooth": [
+      "1280x720",
+      "60",
+      266
+    ],
+    "export55/annual": [
+      "720x1280",
+      "30",
+      372
+    ],
+    "export55/public": [
+      "720x1280",
+      "30",
+      210
+    ]
+  },
+  "times_ms": {
+    "5.5.0": {
+      "original": [
+        16,
+        51.81,
+        25.03,
+        43.65,
+        43.65
+      ],
+      "realm": [
+        48,
+        965.09,
+        23.37,
+        37.46,
+        103.31
+      ]
+    },
+    "6.0.0": {
+      "original": [
+        16,
+        63.45,
+        39.45,
+        49.33,
+        49.33
+      ],
+      "realm": [
+        48,
+        1390.26,
+        31.82,
+        39.63,
+        79.43
+      ]
+    }
+  }
+}

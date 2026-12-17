@@ -247,6 +247,7 @@ class TravelMapRenderer(
     private val placedCityLabels = HashSet<String>()
 
     private var preparedWorldBasemap: PreparedBasemap? = null
+    internal var chart: com.traveler.feature.map.environment.ChartLayer? = null
     internal var art: com.traveler.feature.map.MapArt? = null
     internal var localLines: LocalLines? = null
     private var preparedRegionalBasemap: PreparedBasemap? = null
@@ -560,6 +561,10 @@ class TravelMapRenderer(
                 }
             }
 
+            val coastMix = chart?.draw(canvas, vpMinX-insetsLeft/scaleX, vpMinY-insetsTop/scaleY,
+                viewport.contentW/viewport.spanX,viewport.contentH/viewport.spanY,
+                basemapPaint.color,lakePaint.color,art) ?: 0f
+
             // 3B. Regional Boundaries (Country Borders & US State Lines)
             for (boundary in activeBasemap.boundaries) {
                 if (!boundary.intersectsViewport(vpMinX, vpMaxX, vpMinY, vpMaxY)) continue
@@ -591,7 +596,7 @@ class TravelMapRenderer(
             }
 
             art?.relief(canvas)
-            localLines?.draw(canvas, viewport, basemapPaint.color, art)
+            localLines?.draw(canvas, viewport, basemapPaint.color, art,1f-coastMix)
         }
 
         if (baseOnly) return
@@ -602,7 +607,7 @@ class TravelMapRenderer(
             canvas.restoreToCount(layer)
         }
 
-        if (art!=null) geometryLayer?.invoke(canvas,viewport)
+        geometryLayer?.invoke(canvas,viewport)
 
         // 5. Draw Movement Routes with P1-06 Visual Hierarchy (Anti-Spaghetti)
         val currentPlayTs = playbackState?.storyTimeMs ?: Long.MAX_VALUE

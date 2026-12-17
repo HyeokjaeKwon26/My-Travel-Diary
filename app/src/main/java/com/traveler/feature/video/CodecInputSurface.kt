@@ -1,4 +1,4 @@
-﻿package com.traveler.feature.video
+package com.traveler.feature.video
 
 import android.graphics.Bitmap
 import android.opengl.*
@@ -27,6 +27,7 @@ class CodecInputSurface(
     private var textureId = 0
     private var aPositionLoc = 0
     private var aTexCoordLoc = 0
+    private var uploaded = false
     private var uTextureLoc = 0
 
     private val vertexBuffer: FloatBuffer
@@ -199,7 +200,8 @@ class CodecInputSurface(
 
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textureId)
-        GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bitmap, 0)
+        if (uploaded) GLUtils.texSubImage2D(GLES20.GL_TEXTURE_2D,0,0,0,bitmap)
+        else { GLUtils.texImage2D(GLES20.GL_TEXTURE_2D,0,bitmap,0); uploaded=true }
         GLES20.glUniform1i(uTextureLoc, 0)
 
         GLES20.glEnableVertexAttribArray(aPositionLoc)

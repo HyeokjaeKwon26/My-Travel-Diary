@@ -9,14 +9,14 @@ import shutil
 import subprocess
 import sys
 
-VERSION = "4.5.1"
+VERSION = "5.0.0"
 ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT / "artifacts" / f"next-release-{VERSION}"
 SDK = Path(os.environ.get("ANDROID_HOME", str(Path.home() / "AppData/Local/Android/Sdk")))
-NOTES = """4.5.1
-여행 서재에서 전체 여행 재분석의 시작을 누르세요.
-필요한 대륙별 명소 모델만 자동으로 받고 사진은 휴대폰에서 분석합니다.
-중단하거나 연결이 끊겨도 완료한 여행은 유지됩니다.
+NOTES = """5.0.0
+지도를 확대하거나 축소할 때 장면이 부드럽게 이어지도록 개선했습니다.
+작업 메뉴에서 일반 재분석과 전체 재구성을 선택할 수 있습니다.
+전체 여행 재분석이 끝나면 서재의 시작 버튼과 완료 알림이 사라집니다.
 기존 앱을 지우지 말고 업데이트하세요.
 """
 

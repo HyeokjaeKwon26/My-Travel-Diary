@@ -72,12 +72,14 @@ internal class FilmAtlas(
             return Lens(pos, if (state.isRecordingGap) size else max(.00032, size * .48))
         }
         val f = state.routeFraction ?: 0.0
-        val t = sin(PI*f)
+        val length = leg.leg.totalDistanceMeters
+        val travel = CameraRail.ease((length-700.0)/14000.0)
+        val t = CameraRail.ease(min(f,1.0-f)*2.5)
         val mid = com.traveler.feature.map.renderer.VehicleHeadingCalculator.interpolatePointAtDistance(
             leg.leg.pathPoints, leg.leg.cumulativeDistances, leg.leg.totalDistanceMeters*(.5 + .12*t))
         val context = if (leg.ref.maxX - leg.ref.minX > .27) 0.0 else .72
         val center = GeodesicUtils.interpolate(pos, mid, context * t)
-        return Lens(center, span(leg) * (.56 + .44*t))
+        return Lens(center, span(leg) * (.56 + (.06 + .38*travel)*t))
     }
 
     fun previewCamera(w: Int, h: Int, seconds: Float) =
@@ -89,7 +91,7 @@ internal class FilmAtlas(
         // Continuity across a stop, a jump and the following departure is camera-only.
         for (i in state.episodeIndex..state.episodeIndex+1) {
             if (i !in 1 until start.size) continue
-            val fade = min(.64f, min(timeline.episodes[i-1].durationStorySeconds, timeline.episodes[i].durationStorySeconds)*.22f)
+            val fade = min(.92f, min(timeline.episodes[i-1].durationStorySeconds, timeline.episodes[i].durationStorySeconds)*.34f)
             if (fade <= 0 || abs(seconds - start[i]) >= fade) continue
             val a = lens(timeline.evaluateAtStoryTime(start[i]-fade), ratio)
             val b = lens(timeline.evaluateAtStoryTime(start[i]+fade), ratio)
@@ -149,7 +151,7 @@ internal class FilmAtlas(
         }
         val x = CameraRail.smooth(path.x,fps)
         val y = CameraRail.smooth(path.y,fps)
-        val scales = CameraRail.smooth(path.span,fps,.24)
+        val scales = CameraRail.zoom(path.span,fps)
         val framing = CameraRail.smooth(media,fps,.12)
         for (i in 0 until count) {
             val sy = exp(scales[i])
@@ -183,6 +185,16 @@ internal class FilmAtlas(
             center.y - sy * (if (w > h) .465 else .465 + .325*media),sx,sy)
     }
 
+    fun anticipate(scope: kotlinx.coroutines.CoroutineScope, w: Int, h: Int, seconds: Float) {
+        val route = track ?: return
+        val i = route.index(seconds)
+        val sy = route.span[i]
+        val sx = sy*w/h
+        val x = route.x[i] - floor(route.x[i])
+        renderer.art?.anticipate(scope, TravelViewportCalculator(w,h,SafeContentInsets(),x*360-180,
+            x - sx*.5,route.y[i] - sy*.465,sx,sy))
+    }
+
     private val theme get() = renderer.art?.theme
 
     private fun brush(color: Int, alpha: Float = 1f, thickness: Float = 0f): Paint {
@@ -201,13 +213,13 @@ internal class FilmAtlas(
         view = camera(w,h,state,seconds,shot.media)
         val places = renderer.filmBase(c, view, model, theme?.land ?: light.land, theme?.water ?: light.water, theme?.ink ?: light.coast)
         if (hasTiles) {
-            val layer = c.saveLayerAlpha(0f,0f,w.toFloat(),h.toFloat(),if (theme != null) 46 else if (light.dark) 48 else 142)
+            val layer = c.saveLayerAlpha(0f,0f,w.toFloat(),h.toFloat(),if (theme != null) 99 else if (light.dark) 48 else 142)
             val path = track
             if (path == null) streets.draw(c,view)
             else streets.drawFilm(c,view,path.zoom[path.index(seconds)])
             c.restoreToCount(layer)
         }
-        if (theme == null) grid(c)
+        if (theme == null) grid(c) else streets.geometry(c,view)
         bounds.clear()
         project(state.currentPosition)
         val x = point[0]

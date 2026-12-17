@@ -41,7 +41,9 @@ class FlatMapTiles(private val session: StreetMapSession, private val invalidate
             session.request(plan)
             session.paint(canvas,area,w,h,plan)
         }
-        if (alpha==0 || a == b) return layer(a)
+        // One level may be completely missing from an offline snapshot.
+        if (a.tiles.isEmpty()) return layer(b)
+        if (b.tiles.isEmpty() || alpha==0 || a == b) return layer(a)
         if (alpha==255) return layer(b)
         val group = canvas.saveLayer(0f,0f,w.toFloat(),h.toFloat(),null)
         val first = canvas.saveLayerAlpha(0f,0f,w.toFloat(),h.toFloat(),255-alpha)
@@ -81,6 +83,13 @@ class FlatMapTiles(private val session: StreetMapSession, private val invalidate
         session.prepareCached(StreetTilePlan.visible(footprint(view),view.width,view.height,mode.scale(speed)))
     }
 
+    internal fun geometry(canvas: Canvas, viewport: TravelViewportCalculator) {
+        val geo = session.geo ?: return
+        val area = footprint(viewport)
+        if (geo.draw(canvas, area.left, area.top, area.right-area.left, area.bottom-area.top, invalidate))
+            session.paintedStreet = true
+    }
+
     fun draw(canvas: Canvas, viewport: TravelViewportCalculator) {
         val area=footprint(viewport)
         val w=viewport.width
@@ -94,8 +103,14 @@ class FlatMapTiles(private val session: StreetMapSession, private val invalidate
         val now=android.os.SystemClock.uptimeMillis()
         val plan=zoom.plan(area,w,h,mode,speed,now)
         session.request(plan)
+        // Start the dissolve when data arrives, not when the request is issued.
+        if (plan.zoom != currentLevel && currentLevel >= 0 && session.visibleContent(plan).isEmpty()) {
+            val fallback = StreetTilePlan.visible(area,w,h,fixedZoom=currentLevel)
+            session.paint(canvas,area,w,h,fallback)
+            return
+        }
         if (plan.zoom != currentLevel) {
-            previousLevel=currentLevel.takeIf { kotlin.math.abs(it-plan.zoom)==1 } ?: -1
+            previousLevel=currentLevel
             currentLevel=plan.zoom
             changeTime=now
         }
@@ -106,7 +121,7 @@ class FlatMapTiles(private val session: StreetMapSession, private val invalidate
             val previous=StreetTilePlan.visible(area,w,h,fixedZoom=previousLevel)
             session.paint(canvas,area,w,h,previous)
             val save=canvas.saveLayerAlpha(0f,0f,w.toFloat(),h.toFloat(),(255*mix).toInt())
-            session.paint(canvas,area,w,h,plan,duration)
+            session.paint(canvas,area,w,h,plan)
             canvas.restoreToCount(save)
             invalidate.invoke()
         } else if (session.paint(canvas,area,w,h,plan,duration)) invalidate.invoke()
@@ -129,7 +144,8 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
     var online by remember { mutableStateOf(preferences.getBoolean("street_detail", false)) }
     var revision by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
-    val session = remember { StreetMapSession(context, network = true, changed = { scope.launch { revision++ } }) }
+    DisposableEffect(art) { onDispose { art?.stop() } }
+    val session = remember(theme) { StreetMapSession(context, network = true, theme = theme, changed = { scope.launch { revision++ } }) }
     val tiles = remember(session) { FlatMapTiles(session) {
         scope.launch { withFrameNanos { revision++ } }
     } }
@@ -137,7 +153,7 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
     val atlas = remember(renderer, tiles, model, timeline) {
         com.traveler.feature.video.FilmAtlas(renderer, tiles, model, timeline, hasTiles = true)
     }
-    DisposableEffect(session) { onDispose { renderer.art = null; renderer.streetLayer = null; session.close() } }
+    DisposableEffect(session) { onDispose { renderer.art = null; renderer.streetLayer = null; renderer.geometryLayer = null; session.close() } }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var foreground by remember(lifecycle) { mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) }
     DisposableEffect(lifecycle) {
@@ -171,10 +187,11 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
                 tiles.warm {
                     val time = if (state == null || state.isTitleCardActive) (timeline.titleCard?.durationSeconds ?: 0f)+.01f
                         else state.progress * timeline.totalStoryDurationSeconds + mode.leadSeconds(playbackSpeed)
-                    atlas.previewCamera(w,h,time.coerceIn(0f,timeline.totalStoryDurationSeconds))
+                    atlas.previewCamera(w,h,time.coerceIn(0f,timeline.totalStoryDurationSeconds)).also { art?.anticipate(scope,it) }
                 }
             } else session.prepareCached(null)
             if (state == null || state.isTitleCardActive || state.isEndCardActive) {
+                renderer.geometryLayer = tiles::geometry
                 renderer.render(canvas, w, h, model, null, SafeContentInsets())
             } else {
                 val pt = state.currentPosition
@@ -200,6 +217,9 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
                 Switch(checked = online && mode != MapMotion.OFFLINE, enabled = mode != MapMotion.OFFLINE, onCheckedChange = {
                     online = it; preferences.edit().putBoolean("street_detail", it).apply()
                 })
+            }
+            if (theme.styled) com.traveler.feature.map.environment.DetailSwitch(online,mode==MapMotion.OFFLINE) {
+                online=true;preferences.edit().putBoolean("street_detail",true).apply()
             }
             Text("인터넷 상세 지도를 켜면 현재 보이는 지역만 요청합니다. 지도 제공자에게 IP 주소와 요청 지역이 전달됩니다. 저장 공간은 최대 96MB입니다.", fontSize=12.sp)
             Text("다음 구간과 저장 영상은 기기의 지도 자료만 사용합니다.", fontSize=12.sp)

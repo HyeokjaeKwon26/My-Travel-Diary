@@ -49,14 +49,20 @@ class TravelVideoRenderer(
         }
     }
     private val streetMaps = com.traveler.feature.map.flat.StreetMapSession(context,
-        cacheDirectory = streetCacheDirectory ?: java.io.File(context.cacheDir, "street_maps_v1"))
+        cacheDirectory=streetCacheDirectory ?: java.io.File(context.cacheDir,"street_maps_v1"), theme=mapTheme)
     private val flatTiles = com.traveler.feature.map.flat.FlatMapTiles(streetMaps)
     private val atlas = FilmAtlas(mapRenderer, flatTiles, renderModel, timeline,
         streetCacheDirectory?.listFiles()?.any { it.extension == "png" } ?: true)
 
+    private val warming = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
+    private var nextWarm = -1f
+    internal var cinematic = false
+    private var shutter = 0f
     internal fun prepareFrames(w: Int, h: Int, fps: Int, count: Int, check: (Int) -> Unit) {
         clips.outputRate = fps
-        atlas.prepare(w,h,fps,count,::mapState,{ state,time -> direction.shot(state,time).media },check)
+        shutter = if (cinematic) .5f/fps else 0f
+        val samples = if (cinematic) 2 else 1
+        atlas.prepare(w,h,fps*samples,count*samples,::mapState,{ state,time -> direction.shot(state,time).media },check)
     }
 
     fun renderGlFrame(surface: CodecInputSurface, bitmap: Bitmap, canvas: Canvas, width: Int, height: Int,
@@ -69,6 +75,8 @@ class TravelVideoRenderer(
         mapRenderer.loadRegionalBasemap(stream)
     }
 
+    private var exposure: Bitmap? = null
+    private val shutterPaint = Paint().apply { alpha = 93 }
     private val filmTitles = FilmTitles()
     private val direction = FilmDirection(timeline, tripStartDateIso)
     private val regions = if (mapTheme.styled) com.traveler.feature.map.JourneyPlaces.load(context) else null
@@ -96,7 +104,22 @@ class TravelVideoRenderer(
         if (!fullyCovered) {
             if (renderMap) {
                 mapRenderer.art?.ecology=environment?.frame(state)
+                if (mapRenderer.art != null && (storyTimeSeconds >= nextWarm || storyTimeSeconds < nextWarm-.25f)) {
+                    nextWarm = storyTimeSeconds + .12f
+                    atlas.anticipate(warming,width,height,storyTimeSeconds+.55f)
+                }
+                val exposed = if (shutter > 0 && state.currentSegment != null && !state.isRecordingGap &&
+                    storyTimeSeconds > (timeline.titleCard?.durationSeconds ?: 0f) + shutter) {
+                    val time = storyTimeSeconds-shutter
+                    val prior = mapState(time)
+                    if (prior.episodeIndex == state.episodeIndex) {
+                        val image = exposure ?: Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888).also { exposure=it }
+                        atlas.draw(Canvas(image),width,height,prior,time,direction.shot(prior,time))
+                        image
+                    } else null
+                } else null
                 atlas.draw(canvas,width,height,state,storyTimeSeconds,shot)
+                if (exposed!=null) canvas.drawBitmap(exposed,0f,0f,shutterPaint)
             }
             if (storyTimeSeconds >= (timeline.titleCard?.durationSeconds ?: 0f) &&
                 storyTimeSeconds < totalSec - (timeline.endCard?.durationSeconds ?: 0f)) {
@@ -144,8 +167,11 @@ class TravelVideoRenderer(
     }
 
     fun release() {
+        mapRenderer.art?.stop()
+        warming.coroutineContext[kotlinx.coroutines.Job]?.cancel()
         clips.close()
         photoBitmapCache.evictAll()
+        exposure?.recycle(); exposure=null
         streetMaps.close()
 
     }

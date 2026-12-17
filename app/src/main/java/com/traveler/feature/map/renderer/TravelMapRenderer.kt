@@ -254,6 +254,7 @@ class TravelMapRenderer(
     val hasRegionalBasemap: Boolean
         get() = preparedRegionalBasemap != null
 
+    internal var geometryLayer: ((Canvas, TravelViewportCalculator) -> Unit)? = null
     var streetLayer: ((Canvas, TravelViewportCalculator) -> Unit)? = null
     private val flatVehicle = com.traveler.feature.map.flat.FlatVehicle()
 
@@ -596,10 +597,12 @@ class TravelMapRenderer(
         if (baseOnly) return
         if (art == null) streetLayer?.invoke(canvas,viewport)
         else streetLayer?.let {
-            val layer = canvas.saveLayerAlpha(0f,0f,width.toFloat(),height.toFloat(),48)
+            val layer = canvas.saveLayerAlpha(0f,0f,width.toFloat(),height.toFloat(),99)
             it(canvas,viewport)
             canvas.restoreToCount(layer)
         }
+
+        if (art!=null) geometryLayer?.invoke(canvas,viewport)
 
         // 5. Draw Movement Routes with P1-06 Visual Hierarchy (Anti-Spaghetti)
         val currentPlayTs = playbackState?.storyTimeMs ?: Long.MAX_VALUE

@@ -1,6 +1,8 @@
 package com.traveler.feature.map
 
 import android.content.Context
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
 import android.graphics.*
 import kotlin.math.*
 import com.traveler.feature.map.environment.Ecology
@@ -42,9 +44,21 @@ internal class MapArt(context: Context, val theme: JourneyTheme, private val gro
     val lettering by lazy { MapLettering(app,theme) }
     private val pixel = theme == JourneyTheme.PIXEL
     private var landscape: LandscapePainter? = null
+    private var warming: kotlinx.coroutines.Job? = null
+    private var predictor: LandscapePainter? = null
+    fun anticipate(scope: kotlinx.coroutines.CoroutineScope, view: com.traveler.feature.map.renderer.TravelViewportCalculator) {
+        if (warming?.isActive == true) return
+        val worker = predictor ?: landscape?.predictor(
+            com.traveler.feature.map.environment.ReliefLight.get(app).Sampler())?.also { predictor=it } ?: return
+        warming = scope.launch(kotlinx.coroutines.Dispatchers.Default) {
+            worker.warm(view.viewportMinX,view.viewportMinY,view.contentW/view.spanX,view.width,view.height) { !isActive }
+        }
+    }
+    fun stop() { warming?.cancel(); predictor=null }
     var ecology: Ecology? = null
         set(value) {
             if (field === value) return
+            stop()
             field = value
             landscape = value?.let { LandscapePainter(theme,it,groundOnly, com.traveler.feature.map.environment.ReliefLight.get(app).Sampler()) }
         }

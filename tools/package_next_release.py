@@ -9,15 +9,15 @@ import shutil
 import subprocess
 import sys
 
-VERSION = "4.0.0"
+VERSION = "4.5.0"
 ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT / "artifacts" / f"next-release-{VERSION}"
 SDK = Path(os.environ.get("ANDROID_HOME", str(Path.home() / "AppData/Local/Android/Sdk")))
-NOTES = """4.0.0
-세계 지도와 지구본에서 여행을 둘러보고 연도별 통계를 확인하세요.
-사진만으로 여행을 만들고, 내 취향과 지난 여행에 맞춘 추억을 만나 보세요.
-고른 사진으로 지도와 위치 정보 없는 화보 PDF와 음악 영상을 만들 수 있습니다.
-기존 앱 위에 설치하세요.
+NOTES = """4.5.0
+장소별 사진 이야기에서 풍경과 이동 중 찍은 사진을 함께 보세요.
+필요한 대륙의 모델을 받으면 기기에서 사진 속 명소를 찾습니다.
+한국어·영어·일본어로 일기 초안을 쓰고, 다시 찾은 곳의 사진을 비교할 수 있습니다.
+기존 앱을 지우지 말고 업데이트하세요.
 """
 
 def verify_environment(project, apk):
@@ -28,7 +28,7 @@ def verify_environment(project, apk):
     with zipfile.ZipFile(apk) as package:
         if package.getinfo("assets/environment/world.hshade").compress_type != zipfile.ZIP_STORED:
             raise ValueError("Relief data must support direct access")
-        for name in ["places/regions.bin", "places/localities.bin", "places/countries.txt",
+        for name in ["world.gaz", "place_sources.txt", "places/regions.bin", "places/localities.bin", "places/countries.txt",
                      "environment/world.hshade", "environment/grain.bin", "photo_exhibition.html"]:
             if package.read("assets/" + name) != (assets.parent / name).read_bytes():
                 raise ValueError(f"{apk.name} contains a stale {name}")

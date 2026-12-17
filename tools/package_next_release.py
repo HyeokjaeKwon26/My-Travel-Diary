@@ -9,14 +9,14 @@ import shutil
 import subprocess
 import sys
 
-VERSION = "4.5.0"
+VERSION = "4.5.1"
 ROOT = Path(__file__).resolve().parents[1]
 DESTINATION = ROOT / "artifacts" / f"next-release-{VERSION}"
 SDK = Path(os.environ.get("ANDROID_HOME", str(Path.home() / "AppData/Local/Android/Sdk")))
-NOTES = """4.5.0
-장소별 사진 이야기에서 풍경과 이동 중 찍은 사진을 함께 보세요.
-필요한 대륙의 모델을 받으면 기기에서 사진 속 명소를 찾습니다.
-한국어·영어·일본어로 일기 초안을 쓰고, 다시 찾은 곳의 사진을 비교할 수 있습니다.
+NOTES = """4.5.1
+여행 서재에서 전체 여행 재분석의 시작을 누르세요.
+필요한 대륙별 명소 모델만 자동으로 받고 사진은 휴대폰에서 분석합니다.
+중단하거나 연결이 끊겨도 완료한 여행은 유지됩니다.
 기존 앱을 지우지 말고 업데이트하세요.
 """
 

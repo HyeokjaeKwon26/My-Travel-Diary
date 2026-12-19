@@ -20,4 +20,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Traveler"
-include(":app")
+include(":app", ":journey-engine")

@@ -31,6 +31,7 @@ class TravelVideoRenderer(
     private val tripStartDateIso: String? = null,
     private val mapTheme: com.traveler.feature.map.JourneyTheme = com.traveler.feature.map.JourneyTheme.ORIGINAL
 ) {
+    internal var verification: FilmVerification? = null
     internal var environment: com.traveler.feature.map.environment.TripEnvironment? = null
     private val mapRenderer = TravelMapRenderer(basemapStream).apply {
         if (!mapTheme.styled) publicNames = com.traveler.feature.map.MapLettering(context,mapTheme)
@@ -133,6 +134,10 @@ class TravelVideoRenderer(
                 val media = shot.photo?.let(::decode)
                 val prior = if (shot.crossfade < 1f) shot.previousPhoto?.let(::decode) else null
                 overlay.draw(canvas,width,height,shot,media,prior,true,regions.label(state),regions.country(state))
+                shot.photo?.let { photo ->
+                    val opacity = if (prior != null) shot.crossfade else shot.media
+                    verification?.presented(photo.id, minOf(shot.media, opacity), media != null)
+                }
             }
         }
         // Keep the attribution on every map frame, including the dissolves.

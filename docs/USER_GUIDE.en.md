@@ -1,6 +1,6 @@
 # My Travel Diary 2D user guide
 
-[Download 10.0.0 for Android 8.0 or later](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v10.0.0/My-Travel-Diary-2D-10.0.0-universal.apk) · [Screenshots](../README.en.md) · [한국어](USER_GUIDE.md)
+[Download 11.0.0 for Android 8.0 or later](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v11.0.0/My-Travel-Diary-2D-11.0.0-universal.apk) · [Screenshots](../README.en.md) · [한국어](USER_GUIDE.md)
 
 ## Choosing photos again in 10.0.0
 

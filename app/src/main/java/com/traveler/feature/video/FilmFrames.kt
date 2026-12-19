@@ -7,7 +7,8 @@ import com.traveler.feature.map.environment.*
 
 /** A seekable preview of the export timeline using locally available maps. */
 internal class FilmFrames private constructor(
-    private val renderer: TravelVideoRenderer, val width: Int, val height: Int
+    private val renderer: TravelVideoRenderer, val width: Int, val height: Int,
+    private val window: android.view.Surface?
 ) : AutoCloseable {
 
     private var prepared = false
@@ -21,6 +22,16 @@ internal class FilmFrames private constructor(
         prepared = true
     }
 
+    /** The native buffer queue owns each canvas until the compositor is done with it. */
+    fun present(seconds: Float): Bitmap? {
+        val target = window ?: return draw(seconds)
+        val canvas = target.lockCanvas(null)
+        try {
+            renderer.renderFrame(canvas, canvas.width, canvas.height, seconds)
+        } finally { target.unlockCanvasAndPost(canvas) }
+        return null
+    }
+
     fun draw(seconds: Float): Bitmap {
         val image = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         renderer.renderFrame(android.graphics.Canvas(image), width, height, seconds)
@@ -32,7 +43,7 @@ internal class FilmFrames private constructor(
     }
 
     companion object {
-        suspend fun open(context: Context, plan: FilmPlan, theme: JourneyTheme, landscape: Boolean): FilmFrames {
+        suspend fun open(context: Context, plan: FilmPlan, theme: JourneyTheme, landscape: Boolean, window: android.view.Surface? = null): FilmFrames {
             val model = plan.model
             val environment = if (theme.styled) TripEnvironment(EnvironmentStore.load(context, model, false),
                 Climate.load(context), model) else null
@@ -41,7 +52,7 @@ internal class FilmFrames private constructor(
                 model, plan.timeline, tripStartDateIso = plan.trip.startDateIso, mapTheme = theme)
             renderer.environment = environment
             return try {
-                if (landscape) FilmFrames(renderer, 768, 432) else FilmFrames(renderer, 432, 768)
+                if (landscape) FilmFrames(renderer, 768, 432, window) else FilmFrames(renderer, 432, 768, window)
             } catch (failure: Throwable) { renderer.release(); throw failure }
         }
     }

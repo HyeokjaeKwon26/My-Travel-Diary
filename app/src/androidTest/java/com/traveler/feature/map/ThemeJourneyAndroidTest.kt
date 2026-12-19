@@ -91,7 +91,7 @@ class ThemeJourneyAndroidTest {
                 androidx.core.view.WindowCompat.getInsetsController(it.window,it.window.decorView)
                     .show(androidx.core.view.WindowInsetsCompat.Type.systemBars())
                 it.setContent { MaterialTheme {
-                ExportVideoDialog(trip,model,{})
+                ExportVideoDialog(trip,model,{}, { error("unexpected book edit") })
             } } }
             compose.onNodeWithTag("movie-theme").performScrollTo().performClick()
             compose.onNodeWithTag("style-scroll").assertExists()

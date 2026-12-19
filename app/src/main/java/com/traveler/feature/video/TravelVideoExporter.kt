@@ -144,6 +144,7 @@ object TravelVideoExporter {
         encoderRef?.invoke(encoder)
 
         val actualResolution = spec.resolution
+        val encodeStart = android.os.SystemClock.elapsedRealtime()
         val success = encoder.encodeToMp4(
             outputFile = tempFile,
             width = actualResolution.width,
@@ -175,6 +176,7 @@ object TravelVideoExporter {
                 throw IllegalStateException("Video export timing validation failed: intended $intendedDurationSeconds s, but container reported $actualDurationSeconds s")
             }
 
+            FilmBudget.record(context,actualResolution,spec.fps,actualDurationSeconds,encodeStart)
             onProgress?.invoke(1f)
             tempFile
         } else {

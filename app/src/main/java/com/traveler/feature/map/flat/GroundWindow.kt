@@ -6,7 +6,7 @@ import kotlin.math.*
 
 /**
  * Reproject the static ground only. Vectors, route, symbols and labels always use the
- * live camera. A 9% sampling reserve avoids enlarging source pixels during a zoom.
+ * live camera. A velocity-dependent sampling reserve avoids enlarging source pixels during a zoom.
  * A changing palette or a rapid cut bypasses the cache rather than rasterizing extra area.
  */
 internal class GroundWindow {
@@ -54,17 +54,25 @@ internal class GroundWindow {
                 return
             }
         }
-        if (width.toLong()*height>2_200_000 || v.spanX>.45 || v.spanX/prior.spanX !in 0.975..1.025 ||
-            abs(v.viewportMinX-prior.viewportMinX)>v.spanX*.06 ||
-            abs(v.viewportMinY-prior.viewportMinY)>v.spanY*.06 ||
+        val vx=Math.IEEEremainder(v.viewportMinX-prior.viewportMinX+(v.spanX-prior.spanX)*.5,1.0)
+        val vy=v.viewportMinY-prior.viewportMinY+(v.spanY-prior.spanY)*.5
+        val zoom=v.spanX/prior.spanX
+        if (width.toLong()*height>2_200_000 || v.spanX>.45 || zoom !in .95..1.05 ||
+            abs(vx)>v.spanX*.06 ||
+            abs(vy)>v.spanY*.06 ||
             (renderer.chart?.installed==true && max(v.spanX,v.spanY) in 0.013..0.033)) {
             drawBase(c,v)
             return
         }
         val w=ceil(width*1.30).toInt();val h=ceil(height*1.30).toInt()
-        val dx=w/(sx*1.09);val dy=h/(sy*1.09)
+        // Bias the overscan toward the camera velocity. Keep the entire current
+        // viewport in bounds even if a gesture immediately reverses direction.
+        val reserve=(1.09+3*(1-zoom)).coerceIn(1.025,1.17)
+        val dx=w/(sx*reserve);val dy=h/(sy*reserve)
+        fun lead(velocity:Double,margin:Double)=(velocity*4).coerceIn(-margin*.40,margin*.40)
         val next=TravelViewportCalculator(w,h,SafeContentInsets(),v.referenceLng,
-            v.viewportMinX+(v.spanX-dx)*.5,v.viewportMinY+(v.spanY-dy)*.5,dx,dy)
+            v.viewportMinX+(v.spanX-dx)*.5+lead(vx,dx-v.spanX),
+            v.viewportMinY+(v.spanY-dy)*.5+lead(vy,dy-v.spanY),dx,dy)
         // A hardware canvas can still own an older display list. Never recycle its bitmap.
         val b=ground?.takeIf { it.width==w && it.height==h && !c.isHardwareAccelerated }
             ?: Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888)

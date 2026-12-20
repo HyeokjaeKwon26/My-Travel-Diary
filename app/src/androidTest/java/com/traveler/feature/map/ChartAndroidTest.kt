@@ -99,6 +99,8 @@ class ChartAndroidTest {
         val maps=TravelMapRenderer()
         maps.setPreparedRegionalBasemap(BundledBasemapCache.load(context).first)
         maps.localLines=LocalLines(BundledBasemapCache.load(context).second)
+        maps.surface=EarthSurface(context,JourneyTheme.ORIGINAL)
+        maps.networks=MapNetworks(BundledBasemapCache.load(context).second)
         val session=StreetMapSession(context,network=true,vectorOnly=true)
         session.setActive(false)
         val tiles=FlatMapTiles(session) {}

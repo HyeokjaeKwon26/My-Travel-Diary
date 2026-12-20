@@ -25,7 +25,7 @@ internal class GroundWindow {
             renderer.filmBase(on,at,model,land,water,coast)
         }
         val signature=listOf(land,water,coast,renderer.chart,renderer.art,renderer.art?.ecology,
-            renderer.localLines,v.width,v.height)
+            renderer.localLines,renderer.surface,v.width,v.height)
         val prior=last
         last=v
         if (signature!=key || prior==null) {
@@ -35,6 +35,11 @@ internal class GroundWindow {
             return
         }
         val width=v.width;val height=v.height
+        // The ground is a continuous geographic texture. Retain a larger strip
+        // along the road when the camera is moving and keep all labels, vector
+        // tiles, vehicle and route in the full-resolution live pass.
+        val regional=renderer.surface!=null && max(v.spanX,v.spanY)<.009 &&
+            renderer.chart?.installed!=true && width.toLong()*height<=1100000
         val previous=area
         val sx=width/v.spanX
         val sy=height/v.spanY
@@ -48,7 +53,7 @@ internal class GroundWindow {
             val x=Math.IEEEremainder(v.viewportMinX-previous.viewportMinX,1.0)
             val y=v.viewportMinY-previous.viewportMinY
             if(x>=0 && y>=0 && x+v.spanX<=previous.spanX && y+v.spanY<=previous.spanY &&
-                previous.width/previous.spanX/sx in 1.0..1.22) {
+                previous.width/previous.spanX/sx in 1.0..(if (regional) 1.45 else 1.22)) {
                 copy(previous)
                 hits++
                 return
@@ -64,12 +69,13 @@ internal class GroundWindow {
             drawBase(c,v)
             return
         }
-        val w=ceil(width*1.30).toInt();val h=ceil(height*1.30).toInt()
+        val w=ceil(width*(if(regional && width>=height) 1.64 else 1.30)).toInt()
+        val h=ceil(height*(if(regional && height>width) 1.64 else 1.30)).toInt()
         // Bias the overscan toward the camera velocity. Keep the entire current
         // viewport in bounds even if a gesture immediately reverses direction.
-        val reserve=(1.09+3*(1-zoom)).coerceIn(1.025,1.17)
+        val reserve=if (regional && zoom>=.998) 1.012 else (1.09+3*(1-zoom)).coerceIn(1.025,1.17)
         val dx=w/(sx*reserve);val dy=h/(sy*reserve)
-        fun lead(velocity:Double,margin:Double)=(velocity*4).coerceIn(-margin*.40,margin*.40)
+        fun lead(velocity:Double,margin:Double)=(velocity*(if (regional) 9 else 4)).coerceIn(-margin*.40,margin*.40)
         val next=TravelViewportCalculator(w,h,SafeContentInsets(),v.referenceLng,
             v.viewportMinX+(v.spanX-dx)*.5+lead(vx,dx-v.spanX),
             v.viewportMinY+(v.spanY-dy)*.5+lead(vy,dy-v.spanY),dx,dy)

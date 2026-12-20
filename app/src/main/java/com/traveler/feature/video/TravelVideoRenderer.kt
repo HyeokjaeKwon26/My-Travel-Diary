@@ -34,7 +34,12 @@ class TravelVideoRenderer(
     internal var verification: FilmVerification? = null
     internal var environment: com.traveler.feature.map.environment.TripEnvironment? = null
     private val mapRenderer = TravelMapRenderer(basemapStream).apply {
-        if (!mapTheme.styled) publicNames = com.traveler.feature.map.MapLettering(context,mapTheme)
+        if (!mapTheme.styled) {
+            publicNames = com.traveler.feature.map.MapLettering(context,mapTheme)
+            surface = com.traveler.feature.map.renderer.EarthSurface(context,mapTheme)
+            networks = com.traveler.feature.map.renderer.MapNetworks(
+                com.traveler.feature.map.renderer.BundledBasemapCache.load(context).second)
+        }
         if (mapTheme.styled) art = com.traveler.feature.map.MapArt(context,mapTheme)
         localLines = com.traveler.feature.map.renderer.LocalLines(
             com.traveler.feature.map.renderer.BundledBasemapCache.load(context).second)
@@ -136,7 +141,7 @@ class TravelVideoRenderer(
                 overlay.draw(canvas,width,height,shot,media,prior,true,regions.label(state),regions.country(state))
                 shot.photo?.let { photo ->
                     val opacity = if (prior != null) shot.crossfade else shot.media
-                    verification?.presented(photo.id, minOf(shot.media, opacity), media != null)
+                    verification?.presented(photo.id, minOf(shot.media, opacity), media != null, storyTimeSeconds)
                 }
             }
         }

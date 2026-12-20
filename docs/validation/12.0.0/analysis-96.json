@@ -1,0 +1,308 @@
+{
+  "edition": "2D",
+  "device": "Android 16, x86_64, 4 vCPU, same emulator",
+  "timeUnit": "ms",
+  "method": "PhotoQualityAndroidTest. Fresh trip IDs and zero reused results, local models installed, gallery import and download excluded. 36 distinct files or two copies each. First values per instrumentation invocation included in median. Test coordinates supplied, not EXIF.",
+  "baselineOrder": [
+    84,
+    95,
+    96,
+    96,
+    95,
+    84
+  ],
+  "times": {
+    "code84_36photos": {
+      "median": 1473,
+      "first": [
+        2059
+      ],
+      "times": [
+        2059,
+        1450,
+        1473
+      ],
+      "hits": [
+        19
+      ],
+      "coverage": [
+        9,
+        9,
+        9
+      ],
+      "selection": [
+        15,
+        27,
+        27
+      ],
+      "hints": 4,
+      "missed": [
+        "Taj_Mahal",
+        "Gyeongbokgung",
+        "N_Seoul_Tower",
+        "Marina_Bay_Sands",
+        "Great_Wall_of_China",
+        "Empire_State_Building",
+        "White_House",
+        "United_States_Capitol",
+        "Osaka_Castle"
+      ],
+      "wrong": [],
+      "false": []
+    },
+    "code84_72photos": {
+      "median": 1589.0,
+      "first": [
+        2577,
+        2423
+      ],
+      "times": [
+        2577,
+        1788,
+        1730,
+        1687,
+        1513,
+        1557,
+        2423,
+        1605,
+        1549,
+        1573,
+        1534,
+        1548
+      ],
+      "hits": [
+        19
+      ],
+      "coverage": [
+        9,
+        9,
+        9
+      ],
+      "selection": [
+        15,
+        27,
+        27
+      ],
+      "hints": 4,
+      "missed": [
+        "Taj_Mahal",
+        "Gyeongbokgung",
+        "N_Seoul_Tower",
+        "Marina_Bay_Sands",
+        "Great_Wall_of_China",
+        "Empire_State_Building",
+        "White_House",
+        "United_States_Capitol",
+        "Osaka_Castle"
+      ],
+      "wrong": [],
+      "false": []
+    },
+    "code95_36photos": {
+      "median": 1450,
+      "first": [
+        2036
+      ],
+      "times": [
+        2036,
+        1399,
+        1450
+      ],
+      "hits": [
+        19
+      ],
+      "coverage": [
+        9,
+        9,
+        9
+      ],
+      "selection": [
+        15,
+        27,
+        36
+      ],
+      "hints": 4,
+      "missed": [
+        "Taj_Mahal",
+        "Gyeongbokgung",
+        "N_Seoul_Tower",
+        "Marina_Bay_Sands",
+        "Great_Wall_of_China",
+        "Empire_State_Building",
+        "White_House",
+        "United_States_Capitol",
+        "Osaka_Castle"
+      ],
+      "wrong": [],
+      "false": []
+    },
+    "code95_72photos": {
+      "median": 1589.0,
+      "first": [
+        2461,
+        2258
+      ],
+      "times": [
+        2461,
+        1532,
+        1499,
+        1537,
+        1630,
+        1646,
+        2258,
+        1576,
+        1539,
+        1656,
+        1602,
+        1545
+      ],
+      "hits": [
+        19
+      ],
+      "coverage": [
+        9,
+        9,
+        9
+      ],
+      "selection": [
+        15,
+        27,
+        36
+      ],
+      "hints": 4,
+      "missed": [
+        "Taj_Mahal",
+        "Gyeongbokgung",
+        "N_Seoul_Tower",
+        "Marina_Bay_Sands",
+        "Great_Wall_of_China",
+        "Empire_State_Building",
+        "White_House",
+        "United_States_Capitol",
+        "Osaka_Castle"
+      ],
+      "wrong": [],
+      "false": []
+    },
+    "code96_36photos": {
+      "median": 1079,
+      "first": [
+        1750
+      ],
+      "times": [
+        1750,
+        1079,
+        1048
+      ],
+      "hits": [
+        24
+      ],
+      "coverage": [
+        9,
+        9,
+        9
+      ],
+      "selection": [
+        15,
+        27,
+        36
+      ],
+      "hints": 9,
+      "missed": [
+        "Taj_Mahal",
+        "N_Seoul_Tower",
+        "Great_Wall_of_China",
+        "White_House"
+      ],
+      "wrong": [],
+      "false": []
+    },
+    "code96_72photos": {
+      "median": 1161.0,
+      "first": [
+        2023,
+        1942
+      ],
+      "times": [
+        2023,
+        1200,
+        1124,
+        1122,
+        1113,
+        1140,
+        1942,
+        1133,
+        1182,
+        1215,
+        1192,
+        1107
+      ],
+      "hits": [
+        24
+      ],
+      "coverage": [
+        9,
+        9,
+        9
+      ],
+      "selection": [
+        15,
+        27,
+        36
+      ],
+      "hints": 9,
+      "missed": [
+        "Taj_Mahal",
+        "N_Seoul_Tower",
+        "Great_Wall_of_China",
+        "White_House"
+      ],
+      "wrong": [],
+      "false": []
+    }
+  },
+  "additionalHints": [
+    "Gyeongbokgung",
+    "Marina_Bay_Sands",
+    "Empire_State_Building",
+    "United_States_Capitol",
+    "Osaka_Castle"
+  ],
+  "negatives": {
+    "uniqueImages": 8,
+    "coordinateCount": 28,
+    "combinations": 224,
+    "falseHints": 0
+  },
+  "retainedSelections": {
+    "SHORT": 12,
+    "STANDARD": 24,
+    "FULL_STORY": 36
+  },
+  "jvm": {
+    "tests": 508,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0
+  },
+  "android": {
+    "core.media.AnalysisPixelsAndroidTest": 1,
+    "core.media.LandmarkChallengeAndroidTest": 1,
+    "core.media.MediaIncrementalAndroidTest": 4,
+    "feature.atlas.JourneyReviewAndroidTest": 3,
+    "quality": 1,
+    "reuse": 2,
+    "upgrade": 1
+  },
+  "apk": {
+    "package": "com.traveler.next",
+    "version": "12.0.0",
+    "code": 96,
+    "matches11": true,
+    "baseCode": 84,
+    "sha256": "04625a2ebaa076e3cf3de52bedd0ae1cfdef30ceb159fc121ad05536d3853c88",
+    "file": "My-Travel-Diary-2D-12.0.0.apk"
+  },
+  "updatedInPlace": true,
+  "bookFirstPageIdenticalExcludingSystemBars": true
+}

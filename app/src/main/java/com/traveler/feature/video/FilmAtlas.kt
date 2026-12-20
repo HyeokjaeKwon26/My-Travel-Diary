@@ -16,6 +16,7 @@ import kotlin.math.*
 internal class FilmCourse(val leg: StoryEpisode.MovementEpisode) {
     val points = SharedRouteGeometry.sampledPath(leg.segment, leg.pathPoints)
     val ref = TravelViewportCalculator.computeReference(points)
+    val projection = ProjectedCourse(points)
     val distances = DoubleArray(points.size)
     val estimated = leg.segment.geometryProvenance.name !in setOf("OBSERVED", "SIMPLIFIED_OBSERVED") ||
         (leg.segment.simplifiedPoints.size < 2 && leg.segment.rawPoints.size < 2)
@@ -194,7 +195,7 @@ internal class FilmAtlas(
     }
 
     private val ground=com.traveler.feature.map.flat.GroundWindow()
-    private val theme get() = renderer.art?.theme
+    private val theme get() = renderer.art?.theme ?: renderer.surface?.style
 
     private fun brush(color: Int, alpha: Float = 1f, thickness: Float = 0f): Paint {
         ink.color = color
@@ -210,7 +211,7 @@ internal class FilmAtlas(
         unit = min(w,h)/360f
         light = shot.light
         view = camera(w,h,state,seconds,shot.media)
-        ground.draw(c, view, renderer, model, theme?.land ?: light.land, theme?.water ?: light.water, theme?.ink ?: light.coast)
+        ground.draw(c, view, renderer, model, theme?.land ?: light.land, theme?.water ?: light.water, if (renderer.surface!=null) 0x75618383 else theme?.ink ?: light.coast)
         // Live and MP4 use the same vector source, below labels and the route.
         if (live) streets.draw(c,view)
         streets.geometry(c,view)
@@ -223,7 +224,8 @@ internal class FilmAtlas(
         for (i in courses.indices) {
             val course = courses[i] ?: continue
             if (i == state.episodeIndex && !state.isRecordingGap) route(c,course,state)
-            else if (course.leg.endTimestampEpochMs <= state.storyTimeMs) route(c,course,null)
+            else if (course.leg.endTimestampEpochMs <= state.storyTimeMs &&
+                course.projection.intersects(view,course.ref,8f*unit+2f)) route(c,course,null)
         }
         if (shot.media < .15f) for (visit in model.visits) {
             project(visit.location)
@@ -275,8 +277,9 @@ internal class FilmAtlas(
         path.rewind()
         var priorX = 0f
         var first = true
-        fun add(p: GeoPoint) {
-            project(p)
+        fun addIndex(i: Int) {
+            if (i<0) project(checkNotNull(active).currentPosition)
+            else course.projection.project(view,i,point)
             // Never draw a chord across the back of the globe.
             if (first || abs(point[0]-priorX) > view.width / view.spanX * .5)
                 path.moveTo(point[0],point[1])
@@ -284,9 +287,9 @@ internal class FilmAtlas(
             first = false
             priorX = point[0]
         }
-        for (i in 0 until cut) add(course.points[i])
+        for (i in 0 until cut) addIndex(i)
         // Deliberately use the exact marker sample as the seam on both strokes.
-        if (active != null) add(active.currentPosition)
+        if (active != null) addIndex(-1)
         val weight = if (active == null) .46f else 1f
         val dash = if (course.estimated) DashPathEffect(floatArrayOf(5*unit,3*unit),0f) else null
         brush(theme?.casing ?: light.land,.86f*weight,if (theme!=null) 7.5f else 4.6f).pathEffect = dash
@@ -296,8 +299,8 @@ internal class FilmAtlas(
         if (active == null) return
         path.rewind()
         first = true
-        add(active.currentPosition)
-        for (i in cut until course.points.size) add(course.points[i])
+        addIndex(-1)
+        for (i in cut until course.points.size) addIndex(i)
         theme?.let {
             val dots = DashPathEffect(floatArrayOf(1.2f*unit,7f*unit),0f)
             brush(it.casing,.92f,5f).pathEffect = dots

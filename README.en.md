@@ -1,18 +1,18 @@
 # My Travel Diary 2D
 
-[한국어](README.md) · **English** · Android 8.0+ · **11.0.0**
+[한국어](README.md) · **English** · Android 8.0+ · **12.0.0**
 
 Build a travel diary from your phone's photos or Google Maps Timeline. Replay a route on a flat map, then gather photos from several trips into a PDF or a short film with music.
 
-**[Universal APK](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v11.0.0/My-Travel-Diary-2D-11.0.0-universal.apk)** · [ARM64 APK](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v11.0.0/My-Travel-Diary-2D-11.0.0-arm64-v8a.apk) · [Release notes](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/tag/v11.0.0) · [User guide](docs/USER_GUIDE.en.md) · [Report an issue](https://github.com/HyeokjaeKwon26/My-Travel-Diary/issues)
+**[Universal APK](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v12.0.0/My-Travel-Diary-2D-12.0.0-universal.apk)** · [ARM64 APK](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v12.0.0/My-Travel-Diary-2D-12.0.0-arm64-v8a.apk) · [Release notes](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/tag/v12.0.0) · [User guide](docs/USER_GUIDE.en.md) · [Report an issue](https://github.com/HyeokjaeKwon26/My-Travel-Diary/issues)
 
 Choose the universal APK if you are unsure which version fits your device. To update, keep your current 2D app installed and approve the update in Android.
 
-**11.0.0** · Open **사진 위치와 선정 근거** in a diary to review estimated locations and see why a photo was picked. Check the final selection before sharing.
+**12.0.0** · Choose separate maps for journey replay and video export. Explore terrain, rivers and roads on the default map or switch to the satellite view. [Map sources and resolution](docs/earth-surface.md)
 
-<img src="docs/screenshots/10.0.0/playback.png" width="950" alt="Grand Canyon sample route playing in My Travel Diary 2D" />
+<img src="docs/screenshots/12.0.0/playback.png" width="950" alt="Grand Canyon sample route playing in My Travel Diary 2D" />
 
-*Captured in the signed 2D 10.0.0 Android app on an emulator. The Grand Canyon sample is playing with the **문명 대륙** theme. The screens below use the Boston–Niagara sample trip.*
+*The Grand Canyon sample on the default map in 2D 12.0.0, captured on an Android emulator. [Boston–Niagara diary](docs/screenshots/12.0.0/diary.png) · [Tests](docs/validation/12.0.0/README.md). The walkthrough below uses version 10.0.0.*
 
 ## Choosing photos again in 10.0.0
 

@@ -251,6 +251,8 @@ class TravelMapRenderer(
     internal var chart: com.traveler.feature.map.environment.ChartLayer? = null
     internal var publicNames: com.traveler.feature.map.MapLettering? = null
     internal var art: com.traveler.feature.map.MapArt? = null
+    internal var surface: EarthSurface? = null
+    internal var networks: MapNetworks? = null
     internal var localLines: LocalLines? = null
     private var preparedRegionalBasemap: PreparedBasemap? = null
 
@@ -411,7 +413,7 @@ class TravelMapRenderer(
         val saved = canvas.save()
         try {
             canvas.clipRect(0, 0, width, height)
-            val theme = art?.theme
+            val theme = art?.theme ?: surface?.style
             if (theme == null) renderClipped(canvas,width,height,renderModel,playbackState,insets)
             else {
                 val paints = listOf(bgPaint,lakePaint,basemapPaint,coastlinePaint,routePaint,routeBorderPaint,estimatedRoutePaint)
@@ -420,7 +422,7 @@ class TravelMapRenderer(
                     bgPaint.color = theme.water
                     lakePaint.color = theme.water
                     basemapPaint.color = theme.land
-                    coastlinePaint.color = theme.ink
+                    coastlinePaint.color = if (theme.styled) theme.ink else 0x75618383
                     routePaint.color = theme.route
                     routeBorderPaint.color = theme.casing
                     estimatedRoutePaint.color = theme.ink
@@ -519,13 +521,17 @@ class TravelMapRenderer(
 
             val scaleX = (viewport.contentW / viewport.spanX).toFloat()
             val scaleY = (viewport.contentH / viewport.spanY).toFloat()
-            val vMinX = viewport.viewportMinX.toFloat()
-            val vMinY = viewport.viewportMinY.toFloat()
             val insetsLeft = viewport.insets.left
             val insetsTop = viewport.insets.top
 
             art?.prepare(vpMinX-insetsLeft/scaleX, vpMinY-insetsTop/scaleY,
                 viewport.contentW/viewport.spanX, minOf(width,height).toFloat())
+            val ground = surface.takeIf { art == null }
+            val x0 = vpMinX-insetsLeft/scaleX
+            val y0 = vpMinY-insetsTop/scaleY
+            val texture = ground?.shader(width,height,x0,y0,scaleX.toDouble(),scaleY.toDouble())
+            basemapPaint.shader=texture
+            basemapPaint.isFilterBitmap=texture!=null
             // 3A. Land & Lakes Polygons
             val covered=chart?.covers(vpMinX-insetsLeft/scaleX,vpMinY-insetsTop/scaleY,
                 width/scaleX.toDouble(),height/scaleY.toDouble()) == true
@@ -554,12 +560,13 @@ class TravelMapRenderer(
                 }
             }
 
+            basemapPaint.shader=null
             val coastMix = chart?.draw(canvas, vpMinX-insetsLeft/scaleX, vpMinY-insetsTop/scaleY,
                 viewport.contentW/viewport.spanX,viewport.contentH/viewport.spanY,
-                basemapPaint.color,lakePaint.color,art) ?: 0f
+                basemapPaint.color,lakePaint.color,art,texture) ?: 0f
 
             // 3B. Regional Boundaries (Country Borders & US State Lines)
-            for (boundary in activeBasemap.boundaries) {
+            if (ground?.style?.imagery!=true) for (boundary in activeBasemap.boundaries) {
                 if (!boundary.intersectsViewport(vpMinX, vpMaxX, vpMinY, vpMaxY)) continue
                 val coords = boundary.worldCoords
                 val len = coords.size
@@ -579,7 +586,11 @@ class TravelMapRenderer(
             }
 
             art?.relief(canvas)
-            localLines?.draw(canvas, viewport, basemapPaint.color, art,1f-coastMix)
+            if (ground!=null && networks!=null) {
+                ground.survey.draw(canvas,x0,y0,scaleX.toDouble(),scaleY.toDouble(),ground.style.imagery)
+                if (ground.style != com.traveler.feature.map.JourneyTheme.SATELLITE)
+                    networks?.draw(canvas,x0,y0,scaleX.toDouble(),scaleY.toDouble(),1f-coastMix,ground.style)
+            } else localLines?.draw(canvas, viewport, basemapPaint.color, art,1f-coastMix)
         }
 
         if (baseOnly) return
@@ -698,7 +709,7 @@ class TravelMapRenderer(
 
         val type = art?.lettering ?: publicNames
         if (type != null) {
-            type.flat(canvas,viewport,renderModel,playbackState,film = false,symbols = false)
+            type.flat(canvas,viewport,renderModel,playbackState,film = false,symbols = false,diary = diary)
         } else {
             placedLabelBounds.clear()
             placedCityLabels.clear()

@@ -1,12 +1,14 @@
 # My Travel Diary 2D
 
-[한국어](README.md) · **English** · Android 8.0+ · **12.0.0**
+[한국어](README.md) · **English** · Android 8.0+ · **12.0.1**
 
 Build a travel diary from your phone's photos or Google Maps Timeline. Replay a route on a flat map, then gather photos from several trips into a PDF or a short film with music.
 
-**[Universal APK](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v12.0.0/My-Travel-Diary-2D-12.0.0-universal.apk)** · [ARM64 APK](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v12.0.0/My-Travel-Diary-2D-12.0.0-arm64-v8a.apk) · [Release notes](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/tag/v12.0.0) · [User guide](docs/USER_GUIDE.en.md) · [Report an issue](https://github.com/HyeokjaeKwon26/My-Travel-Diary/issues)
+**[Universal APK](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v12.0.1/My-Travel-Diary-2D-12.0.1-universal.apk)** · [ARM64 APK](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v12.0.1/My-Travel-Diary-2D-12.0.1-arm64-v8a.apk) · [Release notes](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/tag/v12.0.1) · [User guide](docs/USER_GUIDE.en.md) · [Report an issue](https://github.com/HyeokjaeKwon26/My-Travel-Diary/issues)
 
 Choose the universal APK if you are unsure which version fits your device. To update, keep your current 2D app installed and approve the update in Android.
+
+**12.0.1** · Look for a flat folded map on cream on your home screen. [Compare the two launcher icons](docs/screenshots/12.0.1/launcher.png)
 
 **12.0.0** · Choose separate maps for journey replay and video export. Explore terrain, rivers and roads on the default map or switch to the satellite view. [Map sources and resolution](docs/earth-surface.md)
 

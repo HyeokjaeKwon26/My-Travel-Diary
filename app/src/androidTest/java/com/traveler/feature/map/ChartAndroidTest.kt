@@ -96,6 +96,14 @@ class ChartAndroidTest {
         val bitmap=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888)
         val pixels=IntArray(w*h)
         val summary=File(dest,"motion.csv")
+        val primed=InstrumentationRegistry.getArguments().getString("prime")=="1"
+        val begin=System.nanoTime()
+        if (primed) kotlinx.coroutines.runBlocking {
+            com.traveler.feature.map.renderer.EarthSurface.prime(context,model,com.traveler.feature.map.JourneyTheme.ORIGINAL)
+        }
+        val prepareMs=(System.nanoTime()-begin)/1e6
+        val heapStart=Runtime.getRuntime().let { it.totalMemory()-it.freeMemory() }
+        val nativeStart=android.os.Debug.getNativeHeapAllocatedSize()
         val maps=TravelMapRenderer()
         maps.setPreparedRegionalBasemap(BundledBasemapCache.load(context).first)
         maps.localLines=LocalLines(BundledBasemapCache.load(context).second)
@@ -120,6 +128,11 @@ class ChartAndroidTest {
                     bitmap.getPixels(pixels,0,w,0,0,w,h)
                     val unique=(pixels.indices step 317).map { pixels[it] }.distinct().size
                     out.println("$rate,$i,$scale,$unique,${(System.nanoTime()-then)/1e6}")
+                    if (i==0 && rate==1) {
+                        val delta=Runtime.getRuntime().let { it.totalMemory()-it.freeMemory() }-heapStart
+                        val nativeDelta=android.os.Debug.getNativeHeapAllocatedSize()-nativeStart
+                        File(dest,"heap.txt").writeText("primed=$primed prepareMs=$prepareMs heapDelta=$delta nativeDelta=$nativeDelta")
+                    }
                     check(unique>3) { "Empty frame $i at $rate" }
                 }
             }

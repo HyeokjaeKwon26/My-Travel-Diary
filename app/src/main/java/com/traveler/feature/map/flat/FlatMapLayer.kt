@@ -151,6 +151,7 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
     val context = LocalContext.current
     val sources = com.traveler.feature.map.LocalMapSources.current
     val theme = com.traveler.feature.map.LocalMapTheme.current
+    LaunchedEffect(model,theme) { EarthSurface.prime(context,model,theme) }
     val surface = remember(theme) { if (theme.styled) null else EarthSurface(context,theme) }
     val lettering = remember(context,theme) {
         com.traveler.feature.map.MapLettering(context, theme)
@@ -187,11 +188,12 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
     LaunchedEffect(renderer) {
         RegionalBasemapCache.ensureLoaded(context.applicationContext)?.let {
             renderer.setPreparedRegionalBasemap(it)
-            val detail = BundledBasemapCache.load(context.applicationContext).second
-            renderer.localLines = LocalLines(detail)
-            renderer.networks = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                MapNetworks(detail)
+            val (lines,networks) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                val detail = BundledBasemapCache.load(context.applicationContext).second
+                LocalLines(detail) to MapNetworks(detail)
             }
+            renderer.localLines = lines
+            renderer.networks = networks
             revision++
         }
     }

@@ -1,0 +1,1282 @@
+{
+  "version": "14.0.0",
+  "edition": "2D",
+  "unit": {
+    "tests": 541,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "android": {
+    "feature.update.StartupUpdateAndroidTest": 1,
+    "core.update.UpdateAndroidTest": 6,
+    "core.media.TravelFileProviderAndroidTest": 2,
+    "core.media.BackupContinuityAndroidTest": 3,
+    "core.media.MediaMigrationAndroidTest": 5,
+    "feature.video.BackgroundVideoAndroidTest": 1,
+    "core.media.SplitContinuityAndroidTest": 2,
+    "feature.home.ThumbnailCodecAndroidTest": 1,
+    "core.media.LibraryScaleAndroidTest": 1,
+    "feature.home.LibraryPageAndroidTest": 2,
+    "feature.home.TripCardAndroidTest": 5,
+    "feature.home.ResponsiveLibraryAndroidTest": 4,
+    "feature.home.ShelfCacheAndroidTest": 1,
+    "core.media.BackupVersionUiAndroidTest": 1,
+    "core.media.MediaEditIntegrityAndroidTest": 5,
+    "core.media.MediaCommitStressAndroidTest": 1,
+    "core.media.ReanalysisSpeedAndroidTest": 2,
+    "core.media.PurgeRecoveryAndroidTest": 1,
+    "core.database.RoomMigrationAndroidTest": 7,
+    "feature.map.MapSevenAndroidTest": 3,
+    "feature.map.SurveyParityTest": 1,
+    "feature.trip.TripNamingAndroidTest": 3,
+    "feature.trip.RouteEditorAndroidTest": 2,
+    "feature.trip.FullscreenPlaybackAndroidTest": 1,
+    "feature.trip.GalleryAudioAndroidTest": 3,
+    "feature.trip.DiaryProofAndroidTest": 2,
+    "feature.video.TravelVideoExportAndroidTest": 6
+  },
+  "earlierCheckpoints": [
+    {
+      "stage": "s1",
+      "jvm": {
+        "tests": 527,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "android": 10,
+      "classes": [
+        "com.traveler.core.media.TravelFileProviderAndroidTest",
+        "com.traveler.core.media.BackupContinuityAndroidTest",
+        "com.traveler.core.media.MediaMigrationAndroidTest"
+      ]
+    },
+    {
+      "stage": "s2b",
+      "jvm": {
+        "tests": 528,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "android": 1,
+      "classes": [
+        "com.traveler.feature.video.BackgroundVideoAndroidTest"
+      ]
+    },
+    {
+      "stage": "s3",
+      "jvm": {
+        "tests": 528,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "android": 5,
+      "classes": [
+        "com.traveler.core.media.SplitContinuityAndroidTest",
+        "com.traveler.core.media.BackupContinuityAndroidTest"
+      ]
+    },
+    {
+      "stage": "s5",
+      "jvm": {
+        "tests": 536,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "android": 4,
+      "classes": [
+        "com.traveler.feature.home.ThumbnailCodecAndroidTest",
+        "com.traveler.core.media.LibraryScaleAndroidTest",
+        "com.traveler.feature.home.LibraryPageAndroidTest"
+      ]
+    },
+    {
+      "stage": "s8",
+      "jvm": {
+        "tests": 540,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "android": 10,
+      "classes": [
+        "com.traveler.feature.home.TripCardAndroidTest",
+        "com.traveler.feature.home.ResponsiveLibraryAndroidTest",
+        "com.traveler.feature.home.ShelfCacheAndroidTest",
+        "com.traveler.core.media.BackupVersionUiAndroidTest"
+      ]
+    },
+    {
+      "stage": "ready",
+      "jvm": {
+        "tests": 541,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "android": 2,
+      "classes": [
+        "com.traveler.feature.map.flat.GroundArrivalAndroidTest",
+        "com.traveler.feature.map.ChartAndroidTest"
+      ]
+    }
+  ],
+  "render13_9vs13_0": {
+    "baseline": {
+      "frames": 648,
+      "empty": 0,
+      "first_ms": [
+        59.42,
+        58.97,
+        50.22,
+        49.32,
+        47.8,
+        61.43
+      ],
+      "median_ms": 1.64,
+      "p95_ms": 6.34,
+      "first_median_ms": 54.595
+    },
+    "candidate": {
+      "frames": 648,
+      "empty": 0,
+      "first_ms": [
+        45.85,
+        55.43,
+        45.34,
+        49.46,
+        52.74,
+        50.07
+      ],
+      "median_ms": 1.56,
+      "p95_ms": 6.45,
+      "first_median_ms": 49.765
+    },
+    "delta_percent": {
+      "first_median_ms": -8.85,
+      "p95_ms": 1.74
+    },
+    "paired": {
+      "first_ms": [
+        -13.57,
+        -3.539999999999999,
+        -4.8799999999999955,
+        0.14000000000000057,
+        4.940000000000005,
+        -11.36
+      ],
+      "p95_ms": [
+        0.009999999999999787,
+        0.4400000000000004,
+        -0.02999999999999936,
+        -1.1100000000000003,
+        0.17999999999999972,
+        0.020000000000000462
+      ],
+      "first_limit_ms": 4,
+      "p95_limit_ms": 3
+    },
+    "passed": true,
+    "startup": {
+      "base": {
+        "runs": [
+          {
+            "primeMs": 0.0088,
+            "basemapMs": 573.4997,
+            "atlasMs": 81.6415,
+            "setupMs": 655.1412,
+            "drawMs": 58.1259,
+            "sampleMs": 1.2926,
+            "firstMs": 59.4185,
+            "setupPlusFirstMs": 714.5597
+          },
+          {
+            "primeMs": 0.0069,
+            "basemapMs": 584.7669,
+            "atlasMs": 73.433,
+            "setupMs": 658.1999,
+            "drawMs": 57.6511,
+            "sampleMs": 1.3238,
+            "firstMs": 58.9749,
+            "setupPlusFirstMs": 717.1748
+          },
+          {
+            "primeMs": 0.0083,
+            "basemapMs": 639.065,
+            "atlasMs": 78.7368,
+            "setupMs": 717.8018,
+            "drawMs": 49.2949,
+            "sampleMs": 0.9255,
+            "firstMs": 50.2204,
+            "setupPlusFirstMs": 768.0222
+          },
+          {
+            "primeMs": 0.0089,
+            "basemapMs": 538.0193,
+            "atlasMs": 65.6564,
+            "setupMs": 603.6757,
+            "drawMs": 48.3991,
+            "sampleMs": 0.925,
+            "firstMs": 49.3241,
+            "setupPlusFirstMs": 652.9998
+          },
+          {
+            "primeMs": 0.0082,
+            "basemapMs": 540.9015,
+            "atlasMs": 67.8291,
+            "setupMs": 608.7306,
+            "drawMs": 46.8873,
+            "sampleMs": 0.9117,
+            "firstMs": 47.799,
+            "setupPlusFirstMs": 656.5296
+          },
+          {
+            "primeMs": 0.0107,
+            "basemapMs": 568.8253,
+            "atlasMs": 73.6495,
+            "setupMs": 642.4748,
+            "drawMs": 60.4871,
+            "sampleMs": 0.9465,
+            "firstMs": 61.4336,
+            "setupPlusFirstMs": 703.9084
+          }
+        ],
+        "median": {
+          "primeMs": 0.00855,
+          "basemapMs": 571.1624999999999,
+          "atlasMs": 73.54125,
+          "setupMs": 648.808,
+          "drawMs": 53.473,
+          "sampleMs": 0.9359999999999999,
+          "firstMs": 54.59765,
+          "setupPlusFirstMs": 709.23405
+        }
+      },
+      "new": {
+        "runs": [
+          {
+            "primeMs": 0.0062,
+            "basemapMs": 378.7062,
+            "atlasMs": 76.5379,
+            "setupMs": 455.2441,
+            "drawMs": 44.1007,
+            "sampleMs": 1.7518,
+            "firstMs": 45.8525,
+            "setupPlusFirstMs": 501.0966
+          },
+          {
+            "primeMs": 0.0086,
+            "basemapMs": 381.3496,
+            "atlasMs": 70.52,
+            "setupMs": 451.8696,
+            "drawMs": 54.1791,
+            "sampleMs": 1.2518,
+            "firstMs": 55.4309,
+            "setupPlusFirstMs": 507.3005
+          },
+          {
+            "primeMs": 0.0176,
+            "basemapMs": 400.8315,
+            "atlasMs": 80.6642,
+            "setupMs": 481.4957,
+            "drawMs": 44.425,
+            "sampleMs": 0.9147,
+            "firstMs": 45.3397,
+            "setupPlusFirstMs": 526.8354
+          },
+          {
+            "primeMs": 0.0088,
+            "basemapMs": 437.3032,
+            "atlasMs": 69.0897,
+            "setupMs": 506.3929,
+            "drawMs": 48.7192,
+            "sampleMs": 0.7441,
+            "firstMs": 49.4633,
+            "setupPlusFirstMs": 555.8562
+          },
+          {
+            "primeMs": 0.0401,
+            "basemapMs": 412.2013,
+            "atlasMs": 74.6101,
+            "setupMs": 486.8114,
+            "drawMs": 51.9339,
+            "sampleMs": 0.8016,
+            "firstMs": 52.7355,
+            "setupPlusFirstMs": 539.5469
+          },
+          {
+            "primeMs": 0.0081,
+            "basemapMs": 433.002,
+            "atlasMs": 79.0301,
+            "setupMs": 512.0321,
+            "drawMs": 49.077,
+            "sampleMs": 0.993,
+            "firstMs": 50.07,
+            "setupPlusFirstMs": 562.1021
+          }
+        ],
+        "median": {
+          "primeMs": 0.0087,
+          "basemapMs": 406.5164,
+          "atlasMs": 75.574,
+          "setupMs": 484.15355,
+          "drawMs": 48.8981,
+          "sampleMs": 0.95385,
+          "firstMs": 49.76665,
+          "setupPlusFirstMs": 533.1911500000001
+        }
+      }
+    },
+    "pixels": {
+      "exact": 18,
+      "total": 18,
+      "beforeRGBA": "6d1087b2730f8b22246ba6caedfd9e51584f5202127e946bc1449dd7d90c54a9",
+      "afterRGBA": "6d1087b2730f8b22246ba6caedfd9e51584f5202127e946bc1449dd7d90c54a9",
+      "differences": []
+    },
+    "apk_hashes": {
+      "base": "97b65faf2c8b04088eb71ae2c0af1bb05b5c71ca9b5541c19ae753b783751902",
+      "new": "5896775e4ef5b667d61cae84bdca6c4a5235cea8ca5525a7d64ddcf50bacf387",
+      "test": "03d373da96a36ca159109ffaba39e443c74fd665943006c226b8d29b1e69f56c"
+    }
+  },
+  "roomPairedPaths": {
+    "10": [
+      {
+        "operation": "shelf-v13-single",
+        "trips": "10",
+        "selects": "70",
+        "ms": "192.8227"
+      },
+      {
+        "operation": "shelf-batched",
+        "trips": "10",
+        "selects": "8",
+        "ms": "61.0713"
+      },
+      {
+        "operation": "atlas-v13-single",
+        "trips": "10",
+        "selects": "70",
+        "ms": "81.5672"
+      },
+      {
+        "operation": "atlas-batched",
+        "trips": "10",
+        "selects": "8",
+        "ms": "34.3929"
+      },
+      {
+        "operation": "both-after-memory-eviction",
+        "trips": "10",
+        "selects": "0",
+        "ms": "18.3617"
+      },
+      {
+        "operation": "shelf-one-edit",
+        "trips": "10",
+        "selects": "7",
+        "ms": "9.9655"
+      },
+      {
+        "operation": "shelf-shared-edit",
+        "trips": "10",
+        "selects": "8",
+        "ms": "10.9177"
+      }
+    ],
+    "25": [
+      {
+        "operation": "shelf-v13-single",
+        "trips": "25",
+        "selects": "175",
+        "ms": "193.933"
+      },
+      {
+        "operation": "shelf-batched",
+        "trips": "25",
+        "selects": "16",
+        "ms": "136.9553"
+      },
+      {
+        "operation": "atlas-v13-single",
+        "trips": "25",
+        "selects": "175",
+        "ms": "207.4606"
+      },
+      {
+        "operation": "atlas-batched",
+        "trips": "25",
+        "selects": "16",
+        "ms": "91.0377"
+      },
+      {
+        "operation": "both-after-memory-eviction",
+        "trips": "25",
+        "selects": "0",
+        "ms": "48.0772"
+      },
+      {
+        "operation": "shelf-one-edit",
+        "trips": "25",
+        "selects": "7",
+        "ms": "10.4207"
+      },
+      {
+        "operation": "shelf-shared-edit",
+        "trips": "25",
+        "selects": "8",
+        "ms": "13.0358"
+      }
+    ],
+    "100": [
+      {
+        "operation": "shelf-v13-single",
+        "trips": "100",
+        "selects": "700",
+        "ms": "748.1359"
+      },
+      {
+        "operation": "shelf-batched",
+        "trips": "100",
+        "selects": "56",
+        "ms": "483.7481"
+      },
+      {
+        "operation": "atlas-v13-single",
+        "trips": "100",
+        "selects": "700",
+        "ms": "503.1726"
+      },
+      {
+        "operation": "atlas-batched",
+        "trips": "100",
+        "selects": "56",
+        "ms": "372.0805"
+      },
+      {
+        "operation": "both-after-memory-eviction",
+        "trips": "100",
+        "selects": "0",
+        "ms": "188.2649"
+      },
+      {
+        "operation": "shelf-one-edit",
+        "trips": "100",
+        "selects": "7",
+        "ms": "13.021"
+      },
+      {
+        "operation": "shelf-shared-edit",
+        "trips": "100",
+        "selects": "8",
+        "ms": "12.2445"
+      }
+    ],
+    "1000": [
+      {
+        "operation": "shelf-v13-single",
+        "trips": "1000",
+        "selects": "7000",
+        "ms": "6616.0117"
+      },
+      {
+        "operation": "shelf-batched",
+        "trips": "1000",
+        "selects": "504",
+        "ms": "2530.7273"
+      },
+      {
+        "operation": "atlas-v13-single",
+        "trips": "1000",
+        "selects": "7000",
+        "ms": "5923.9846"
+      },
+      {
+        "operation": "atlas-batched",
+        "trips": "1000",
+        "selects": "504",
+        "ms": "2786.0829"
+      },
+      {
+        "operation": "both-after-memory-eviction",
+        "trips": "1000",
+        "selects": "0",
+        "ms": "1417.5122"
+      },
+      {
+        "operation": "shelf-one-edit",
+        "trips": "1000",
+        "selects": "7",
+        "ms": "30.8968"
+      },
+      {
+        "operation": "shelf-shared-edit",
+        "trips": "1000",
+        "selects": "8",
+        "ms": "41.9715"
+      }
+    ]
+  },
+  "thumbnailExperiment": [
+    {
+      "codec": "jpeg",
+      "images": "36",
+      "samples": "72",
+      "maxEdge": "384",
+      "quality": "84",
+      "meanBytes": "26536.6",
+      "encodeP50Ms": "1.013",
+      "encodeP95Ms": "2.018",
+      "decodeP50Ms": "0.737",
+      "decodeP95Ms": "1.618",
+      "peakDecodedBytes": "589824",
+      "rgbPsnrDb": "33.709"
+    },
+    {
+      "codec": "webp",
+      "images": "36",
+      "samples": "72",
+      "maxEdge": "384",
+      "quality": "84",
+      "meanBytes": "22865.7",
+      "encodeP50Ms": "9.421",
+      "encodeP95Ms": "19.461",
+      "decodeP50Ms": "1.797",
+      "decodeP95Ms": "3.255",
+      "peakDecodedBytes": "589824",
+      "rgbPsnrDb": "36.002"
+    }
+  ],
+  "photoAnalysis": {
+    "baseline": [
+      {
+        "ms": 2974,
+        "inputs": 36,
+        "duplicates": 0,
+        "correct": 24,
+        "gps_aided": 9,
+        "wrong": 0,
+        "false_positive": 0,
+        "selected": [
+          15,
+          27,
+          36
+        ],
+        "stops": [
+          9,
+          9,
+          9
+        ]
+      },
+      {
+        "ms": 2459,
+        "inputs": 36,
+        "duplicates": 0,
+        "correct": 24,
+        "gps_aided": 9,
+        "wrong": 0,
+        "false_positive": 0,
+        "selected": [
+          15,
+          27,
+          36
+        ],
+        "stops": [
+          9,
+          9,
+          9
+        ]
+      },
+      {
+        "ms": 3069,
+        "inputs": 36,
+        "duplicates": 0,
+        "correct": 20,
+        "gps_aided": 5,
+        "wrong": 0,
+        "false_positive": 0,
+        "selected": [
+          15,
+          27,
+          36
+        ],
+        "stops": [
+          9,
+          9,
+          9
+        ]
+      }
+    ],
+    "candidate": [
+      {
+        "ms": 13654,
+        "inputs": 36,
+        "duplicates": 0,
+        "correct": 21,
+        "gps_aided": 6,
+        "wrong": 0,
+        "false_positive": 0,
+        "selected": [
+          15,
+          27,
+          36
+        ],
+        "stops": [
+          9,
+          9,
+          9
+        ]
+      },
+      {
+        "ms": 6009,
+        "inputs": 36,
+        "duplicates": 0,
+        "correct": 23,
+        "gps_aided": 8,
+        "wrong": 0,
+        "false_positive": 0,
+        "selected": [
+          15,
+          27,
+          36
+        ],
+        "stops": [
+          9,
+          9,
+          9
+        ]
+      },
+      {
+        "ms": 7321,
+        "inputs": 36,
+        "duplicates": 0,
+        "correct": 22,
+        "gps_aided": 7,
+        "wrong": 0,
+        "false_positive": 0,
+        "selected": [
+          15,
+          27,
+          36
+        ],
+        "stops": [
+          9,
+          9,
+          9
+        ]
+      }
+    ],
+    "stableRealCuts": false,
+    "fixedPredictions": {
+      "correct": 24,
+      "wrong": 0,
+      "falsePositive": 0,
+      "orderedProfilesMatch": true
+    },
+    "summary": "빌드가 끝난 후 같은 에뮬레이터에 두 버전을 번갈아 설치했습니다. 각 버전에서 앱을 다시 시작해 36장을 세 번 분석했습니다. 명소 28장의 정답 수는 13.0.0에서 21·24·24개, 14.0.0에서 24·22·24개였습니다. 두 버전 모두 대조 사진 8장의 오탐은 0건이며 세 가지 영상 길이에서 9개 방문지를 모두 포함했습니다.\n\n별도 부하 시험에서도 결과가 달라졌습니다. 명소 사진 28장과 대조 사진 8장을 앱을 다시 열어 세 번씩 분석했습니다. 13.0.0의 명소 정답 수는 24·24·20개, 14.0.0은 21·23·22개입니다. 대조 사진의 오인식은 없었습니다. 같은 사진에서 ML Kit가 반환하는 장면 태그가 일부 실행에서 비었습니다. 실제 기기에서의 재현 여부와 내부 원인은 확인하지 못했습니다.\n\n별도 시험에서 13.0.0의 분류 결과를 고정하고 명소 판정과 사진 선정을 다시 실행했습니다. 두 버전에서 정답은 24개였고 대조 사진 오탐은 0개였습니다. 짧은 영상 15장, 표준 27장, 전체 36장 모두 선정 순서가 일치했습니다. 이 시험은 모델 자체의 반복 정확도를 측정하지 않습니다.",
+    "alternating": {
+      "base": [
+        {
+          "ms": 2909,
+          "inputs": 36,
+          "duplicates": 0,
+          "correct": 21,
+          "gps_aided": 6,
+          "wrong": 0,
+          "false_positive": 0,
+          "selected": [
+            15,
+            27,
+            36
+          ],
+          "stops": [
+            9,
+            9,
+            9
+          ],
+          "noTags": 18,
+          "cutHash": "163215ad5176a51783c5ff94b78cc1093549076c8a576bdf59db031b5af5dd74"
+        },
+        {
+          "ms": 2201,
+          "inputs": 36,
+          "duplicates": 0,
+          "correct": 24,
+          "gps_aided": 9,
+          "wrong": 0,
+          "false_positive": 0,
+          "selected": [
+            15,
+            27,
+            36
+          ],
+          "stops": [
+            9,
+            9,
+            9
+          ],
+          "noTags": 0,
+          "cutHash": "b6ce538e764bc3132a463ee7c383e3252932a9be7f75c2cac585956fc7dee086"
+        },
+        {
+          "ms": 2099,
+          "inputs": 36,
+          "duplicates": 0,
+          "correct": 24,
+          "gps_aided": 9,
+          "wrong": 0,
+          "false_positive": 0,
+          "selected": [
+            15,
+            27,
+            36
+          ],
+          "stops": [
+            9,
+            9,
+            9
+          ],
+          "noTags": 0,
+          "cutHash": "b6ce538e764bc3132a463ee7c383e3252932a9be7f75c2cac585956fc7dee086"
+        }
+      ],
+      "new": [
+        {
+          "ms": 2201,
+          "inputs": 36,
+          "duplicates": 0,
+          "correct": 24,
+          "gps_aided": 9,
+          "wrong": 0,
+          "false_positive": 0,
+          "selected": [
+            15,
+            27,
+            36
+          ],
+          "stops": [
+            9,
+            9,
+            9
+          ],
+          "noTags": 0,
+          "cutHash": "b6ce538e764bc3132a463ee7c383e3252932a9be7f75c2cac585956fc7dee086"
+        },
+        {
+          "ms": 2179,
+          "inputs": 36,
+          "duplicates": 0,
+          "correct": 22,
+          "gps_aided": 7,
+          "wrong": 0,
+          "false_positive": 0,
+          "selected": [
+            15,
+            27,
+            36
+          ],
+          "stops": [
+            9,
+            9,
+            9
+          ],
+          "noTags": 12,
+          "cutHash": "163215ad5176a51783c5ff94b78cc1093549076c8a576bdf59db031b5af5dd74"
+        },
+        {
+          "ms": 2170,
+          "inputs": 36,
+          "duplicates": 0,
+          "correct": 24,
+          "gps_aided": 9,
+          "wrong": 0,
+          "false_positive": 0,
+          "selected": [
+            15,
+            27,
+            36
+          ],
+          "stops": [
+            9,
+            9,
+            9
+          ],
+          "noTags": 0,
+          "cutHash": "b6ce538e764bc3132a463ee7c383e3252932a9be7f75c2cac585956fc7dee086"
+        }
+      ]
+    },
+    "matchingFiles": [
+      "PhotoVisualAnalyzer",
+      "LandmarkModels",
+      "PhotoTriage",
+      "MediaBitmapDecoder",
+      "LandmarkEvidence",
+      "LibraryReanalysis"
+    ],
+    "matchingModelAndDependencyEntries": 18
+  },
+  "upgrade": {
+    "photos": 4,
+    "originalRowsAndPhotosEqual": true
+  },
+  "firstSeries": null,
+  "discardedPrototypes": {
+    "early": {
+      "baseline": {
+        "frames": 648,
+        "empty": 0,
+        "first_ms": [
+          82.4,
+          59.13,
+          120.41,
+          94.63,
+          48.08,
+          54.82
+        ],
+        "median_ms": 1.96,
+        "p95_ms": 8.37,
+        "first_median_ms": 70.765
+      },
+      "candidate": {
+        "frames": 648,
+        "empty": 0,
+        "first_ms": [
+          91.8,
+          83.45,
+          52.07,
+          89.09,
+          80.63,
+          78.4
+        ],
+        "median_ms": 2.16,
+        "p95_ms": 9.57,
+        "first_median_ms": 82.04
+      },
+      "delta_percent": {
+        "first_median_ms": 15.93,
+        "p95_ms": 14.34
+      },
+      "paired": {
+        "first_ms": [
+          9.399999999999991,
+          24.32,
+          -68.34,
+          -5.539999999999992,
+          32.55,
+          23.580000000000005
+        ],
+        "p95_ms": [
+          4.799999999999999,
+          -0.41000000000000014,
+          -0.5699999999999994,
+          -1.4099999999999993,
+          2.63,
+          5.1000000000000005
+        ],
+        "first_limit_ms": 4,
+        "p95_limit_ms": 3
+      },
+      "passed": false,
+      "startup": {
+        "base": {
+          "runs": [
+            {
+              "primeMs": 0.0082,
+              "basemapMs": 715.9309,
+              "atlasMs": 114.2155,
+              "setupMs": 830.1464,
+              "drawMs": 81.0885,
+              "sampleMs": 1.3137,
+              "firstMs": 82.4022,
+              "setupPlusFirstMs": 912.5486
+            },
+            {
+              "primeMs": 0.0068,
+              "basemapMs": 578.295,
+              "atlasMs": 75.4556,
+              "setupMs": 653.7506,
+              "drawMs": 58.3818,
+              "sampleMs": 0.7508,
+              "firstMs": 59.1326,
+              "setupPlusFirstMs": 712.8832
+            },
+            {
+              "primeMs": 0.0059,
+              "basemapMs": 587.2125,
+              "atlasMs": 67.9745,
+              "setupMs": 655.187,
+              "drawMs": 119.1336,
+              "sampleMs": 1.28,
+              "firstMs": 120.4136,
+              "setupPlusFirstMs": 775.6006
+            },
+            {
+              "primeMs": 0.0078,
+              "basemapMs": 806.5287,
+              "atlasMs": 82.3656,
+              "setupMs": 888.8943,
+              "drawMs": 93.4813,
+              "sampleMs": 1.1535,
+              "firstMs": 94.6348,
+              "setupPlusFirstMs": 983.5291
+            },
+            {
+              "primeMs": 0.008,
+              "basemapMs": 749.7813,
+              "atlasMs": 64.2905,
+              "setupMs": 814.0718,
+              "drawMs": 46.6207,
+              "sampleMs": 1.4608,
+              "firstMs": 48.0815,
+              "setupPlusFirstMs": 862.1533
+            },
+            {
+              "primeMs": 0.0813,
+              "basemapMs": 751.1084,
+              "atlasMs": 182.1878,
+              "setupMs": 933.2962,
+              "drawMs": 53.9098,
+              "sampleMs": 0.9071,
+              "firstMs": 54.8169,
+              "setupPlusFirstMs": 988.1131
+            }
+          ],
+          "median": {
+            "primeMs": 0.0079,
+            "basemapMs": 732.8561,
+            "atlasMs": 78.9106,
+            "setupMs": 822.1091,
+            "drawMs": 69.73515,
+            "sampleMs": 1.21675,
+            "firstMs": 70.7674,
+            "setupPlusFirstMs": 887.35095
+          }
+        },
+        "new": {
+          "runs": [
+            {
+              "primeMs": 0.0082,
+              "basemapMs": 1054.979,
+              "atlasMs": 111.9253,
+              "setupMs": 1166.9043,
+              "drawMs": 84.4202,
+              "sampleMs": 7.3754,
+              "firstMs": 91.7956,
+              "setupPlusFirstMs": 1258.6999
+            },
+            {
+              "primeMs": 0.0068,
+              "basemapMs": 836.6129,
+              "atlasMs": 116.6211,
+              "setupMs": 953.234,
+              "drawMs": 82.6537,
+              "sampleMs": 0.7936,
+              "firstMs": 83.4473,
+              "setupPlusFirstMs": 1036.6813
+            },
+            {
+              "primeMs": 0.0093,
+              "basemapMs": 620.6658,
+              "atlasMs": 137.51,
+              "setupMs": 758.1758,
+              "drawMs": 49.4834,
+              "sampleMs": 2.5822,
+              "firstMs": 52.0656,
+              "setupPlusFirstMs": 810.2414
+            },
+            {
+              "primeMs": 0.0097,
+              "basemapMs": 685.2987,
+              "atlasMs": 72.5157,
+              "setupMs": 757.8144,
+              "drawMs": 88.2985,
+              "sampleMs": 0.7908,
+              "firstMs": 89.0893,
+              "setupPlusFirstMs": 846.9037
+            },
+            {
+              "primeMs": 0.0085,
+              "basemapMs": 676.1411,
+              "atlasMs": 144.4703,
+              "setupMs": 820.6114,
+              "drawMs": 79.8214,
+              "sampleMs": 0.8052,
+              "firstMs": 80.6266,
+              "setupPlusFirstMs": 901.238
+            },
+            {
+              "primeMs": 0.0148,
+              "basemapMs": 904.5635,
+              "atlasMs": 164.6801,
+              "setupMs": 1069.2436,
+              "drawMs": 77.3429,
+              "sampleMs": 1.06,
+              "firstMs": 78.4029,
+              "setupPlusFirstMs": 1147.6465
+            }
+          ],
+          "median": {
+            "primeMs": 0.0089,
+            "basemapMs": 760.9558,
+            "atlasMs": 127.06555,
+            "setupMs": 886.9227000000001,
+            "drawMs": 81.23755,
+            "sampleMs": 0.9326000000000001,
+            "firstMs": 82.03694999999999,
+            "setupPlusFirstMs": 968.95965
+          }
+        }
+      },
+      "pixels": {
+        "exact": 18,
+        "total": 18,
+        "beforeRGBA": "6d1087b2730f8b22246ba6caedfd9e51584f5202127e946bc1449dd7d90c54a9",
+        "afterRGBA": "6d1087b2730f8b22246ba6caedfd9e51584f5202127e946bc1449dd7d90c54a9",
+        "differences": []
+      },
+      "apk_hashes": {
+        "base": "97b65faf2c8b04088eb71ae2c0af1bb05b5c71ca9b5541c19ae753b783751902",
+        "new": "5e1b9f9e84eec82e74c6024a7dc27cacdc09b0f1bdbfc642a4fa2916a8e01fd3",
+        "test": "c56120af34932ce5165ef7fbf8efb247dcbaf68c97679fd5d3e45ebdd291a3e7"
+      }
+    },
+    "mixedHostLoad": {
+      "baseline": {
+        "frames": 648,
+        "empty": 0,
+        "first_ms": [
+          51.28,
+          61.34,
+          59.51,
+          102.43,
+          118.99,
+          68.38
+        ],
+        "median_ms": 3.48,
+        "p95_ms": 14.29,
+        "first_median_ms": 64.86
+      },
+      "candidate": {
+        "frames": 648,
+        "empty": 0,
+        "first_ms": [
+          63.58,
+          48.91,
+          84.86,
+          106.42,
+          105.18,
+          101.94
+        ],
+        "median_ms": 3.17,
+        "p95_ms": 11.61,
+        "first_median_ms": 93.4
+      },
+      "delta_percent": {
+        "first_median_ms": 44.0,
+        "p95_ms": -18.75
+      },
+      "paired": {
+        "first_ms": [
+          12.299999999999997,
+          -12.430000000000007,
+          25.35,
+          3.989999999999995,
+          -13.809999999999988,
+          33.56
+        ],
+        "p95_ms": [
+          -0.2400000000000002,
+          -0.4300000000000006,
+          2.5,
+          -3.91,
+          -4.73,
+          -4.3100000000000005
+        ],
+        "first_limit_ms": 4,
+        "p95_limit_ms": 3
+      },
+      "passed": false,
+      "startup": {
+        "base": {
+          "runs": [
+            {
+              "primeMs": 0.0164,
+              "basemapMs": 568.8883,
+              "atlasMs": 69.4258,
+              "setupMs": 638.3141,
+              "drawMs": 50.3217,
+              "sampleMs": 0.9535,
+              "firstMs": 51.2752,
+              "setupPlusFirstMs": 689.5893
+            },
+            {
+              "primeMs": 0.0093,
+              "basemapMs": 651.141,
+              "atlasMs": 75.5912,
+              "setupMs": 726.7322,
+              "drawMs": 59.9471,
+              "sampleMs": 1.3886,
+              "firstMs": 61.3357,
+              "setupPlusFirstMs": 788.0679
+            },
+            {
+              "primeMs": 0.0074,
+              "basemapMs": 643.606,
+              "atlasMs": 76.2983,
+              "setupMs": 719.9043,
+              "drawMs": 58.4396,
+              "sampleMs": 1.0673,
+              "firstMs": 59.5069,
+              "setupPlusFirstMs": 779.4112
+            },
+            {
+              "primeMs": 0.0142,
+              "basemapMs": 1320.3397,
+              "atlasMs": 196.9824,
+              "setupMs": 1517.3221,
+              "drawMs": 99.523,
+              "sampleMs": 2.9054,
+              "firstMs": 102.4284,
+              "setupPlusFirstMs": 1619.7505
+            },
+            {
+              "primeMs": 0.0225,
+              "basemapMs": 1978.078,
+              "atlasMs": 191.3555,
+              "setupMs": 2169.4335,
+              "drawMs": 117.3633,
+              "sampleMs": 1.6285,
+              "firstMs": 118.9918,
+              "setupPlusFirstMs": 2288.4253
+            },
+            {
+              "primeMs": 0.0148,
+              "basemapMs": 698.6341,
+              "atlasMs": 100.8027,
+              "setupMs": 799.4368,
+              "drawMs": 66.3671,
+              "sampleMs": 2.0151,
+              "firstMs": 68.3822,
+              "setupPlusFirstMs": 867.819
+            }
+          ],
+          "median": {
+            "primeMs": 0.0145,
+            "basemapMs": 674.8875499999999,
+            "atlasMs": 88.5505,
+            "setupMs": 763.0844999999999,
+            "drawMs": 63.1571,
+            "sampleMs": 1.50855,
+            "firstMs": 64.85895,
+            "setupPlusFirstMs": 827.94345
+          }
+        },
+        "new": {
+          "runs": [
+            {
+              "primeMs": 0.0093,
+              "basemapMs": 530.7966,
+              "atlasMs": 90.127,
+              "setupMs": 620.9236,
+              "drawMs": 62.6437,
+              "sampleMs": 0.9323,
+              "firstMs": 63.576,
+              "setupPlusFirstMs": 684.4996
+            },
+            {
+              "primeMs": 0.0093,
+              "basemapMs": 452.913,
+              "atlasMs": 72.4179,
+              "setupMs": 525.3309,
+              "drawMs": 48.1635,
+              "sampleMs": 0.7425,
+              "firstMs": 48.906,
+              "setupPlusFirstMs": 574.2369
+            },
+            {
+              "primeMs": 0.0101,
+              "basemapMs": 649.6846,
+              "atlasMs": 116.2807,
+              "setupMs": 765.9653,
+              "drawMs": 82.5964,
+              "sampleMs": 2.2618,
+              "firstMs": 84.8582,
+              "setupPlusFirstMs": 850.8235
+            },
+            {
+              "primeMs": 0.0236,
+              "basemapMs": 797.1003,
+              "atlasMs": 179.8887,
+              "setupMs": 976.989,
+              "drawMs": 103.4249,
+              "sampleMs": 2.9982,
+              "firstMs": 106.4231,
+              "setupPlusFirstMs": 1083.4121
+            },
+            {
+              "primeMs": 0.026,
+              "basemapMs": 833.2912,
+              "atlasMs": 161.9382,
+              "setupMs": 995.2294,
+              "drawMs": 103.7385,
+              "sampleMs": 1.4421,
+              "firstMs": 105.1806,
+              "setupPlusFirstMs": 1100.41
+            },
+            {
+              "primeMs": 0.0214,
+              "basemapMs": 896.7213,
+              "atlasMs": 111.757,
+              "setupMs": 1008.4783,
+              "drawMs": 101.0592,
+              "sampleMs": 0.8837,
+              "firstMs": 101.9429,
+              "setupPlusFirstMs": 1110.4212
+            }
+          ],
+          "median": {
+            "primeMs": 0.01575,
+            "basemapMs": 723.39245,
+            "atlasMs": 114.01885,
+            "setupMs": 871.4771499999999,
+            "drawMs": 91.8278,
+            "sampleMs": 1.1872,
+            "firstMs": 93.40055,
+            "setupPlusFirstMs": 967.1178
+          }
+        }
+      },
+      "pixels": {
+        "exact": 18,
+        "total": 18,
+        "beforeRGBA": "6d1087b2730f8b22246ba6caedfd9e51584f5202127e946bc1449dd7d90c54a9",
+        "afterRGBA": "6d1087b2730f8b22246ba6caedfd9e51584f5202127e946bc1449dd7d90c54a9",
+        "differences": []
+      },
+      "apk_hashes": {
+        "base": "97b65faf2c8b04088eb71ae2c0af1bb05b5c71ca9b5541c19ae753b783751902",
+        "new": "5896775e4ef5b667d61cae84bdca6c4a5235cea8ca5525a7d64ddcf50bacf387",
+        "test": "03d373da96a36ca159109ffaba39e443c74fd665943006c226b8d29b1e69f56c"
+      }
+    }
+  },
+  "release": {
+    "versionCode": 109,
+    "fromCode": 99,
+    "automaticallyShownOn13": true,
+    "downloadActionVisibleAfterScroll": true,
+    "artifacts": {
+      "My-Travel-Diary-2D-14.0.0-arm64-v8a.apk": "728c7b6001e43f5cde817ac81f3064f47b644f0fe06fa996011139d8e27ddb56",
+      "My-Travel-Diary-2D-14.0.0-universal.apk": "8709ffc4b5a41873ae916382a01bbb674d2aac3fb985b9155e58e22112e6fd19",
+      "RELEASE_NOTES.txt": "d335dd7408f073d3e9735ad459c75e4545b5ed73508c7f7881c5cf9eb4614583",
+      "SHA256SUMS.txt": "afc0352bda9d08ee2abf7035191175d549e0b2bfc16cdcb6dd6434a9db406a64",
+      "update-next.json": "1411e3950dc8da3ca0903e582dbae1541937d5c03921db2ce291cb90ccd7e971"
+    }
+  }
+}

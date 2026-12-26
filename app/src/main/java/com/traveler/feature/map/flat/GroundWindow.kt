@@ -25,7 +25,7 @@ internal class GroundWindow {
             renderer.filmBase(on,at,model,land,water,coast)
         }
         val signature=listOf(land,water,coast,renderer.chart,renderer.art,renderer.art?.ecology,
-            renderer.localLines,renderer.surface,v.width,v.height)
+            renderer.groundMap,renderer.localLines,renderer.networks,renderer.surface,v.width,v.height)
         val prior=last
         last=v
         if (signature!=key || prior==null) {

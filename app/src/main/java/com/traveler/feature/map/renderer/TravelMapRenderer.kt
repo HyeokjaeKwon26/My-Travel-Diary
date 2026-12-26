@@ -256,6 +256,8 @@ class TravelMapRenderer(
     internal var localLines: LocalLines? = null
     private var preparedRegionalBasemap: PreparedBasemap? = null
 
+    internal val groundMap get() = preparedRegionalBasemap ?: preparedWorldBasemap
+
     val hasRegionalBasemap: Boolean
         get() = preparedRegionalBasemap != null
 
@@ -472,7 +474,9 @@ class TravelMapRenderer(
     private fun renderClipped(canvas: Canvas, width: Int, height: Int,
                               renderModel: TravelMapRenderModel, playbackState: TravelPlaybackState?,
                               insets: SafeContentInsets, overviewViewport: TravelViewportCalculator? = null, baseOnly: Boolean = false) {
-        val prepared = prepareMap(renderModel)
+        // FilmAtlas supplies its own projection and renders its own path. Do not build
+        // a second copy of the entire route just to paint a ground bitmap.
+        val prepared = if (baseOnly && overviewViewport != null) null else prepareMap(renderModel)
 
         // 1. Draw Canvas background (Water / Ocean)
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bgPaint)
@@ -483,7 +487,7 @@ class TravelMapRenderer(
                 width = width,
                 height = height,
                 insets = insets,
-                ref = prepared.viewportRef,
+                ref = checkNotNull(prepared).viewportRef,
                 playbackCameraCenter = if (playbackState.isRecordingGap) playbackState.cameraCenter else playbackState.currentPosition,
                 playbackCameraSpanDegrees = com.traveler.feature.map.flat.FlatCamera.span(playbackState, width, height)
             )
@@ -492,7 +496,7 @@ class TravelMapRenderer(
                 width = width,
                 height = height,
                 insets = insets,
-                ref = prepared.viewportRef
+                ref = checkNotNull(prepared).viewportRef
             )
         }
 
@@ -594,6 +598,7 @@ class TravelMapRenderer(
         }
 
         if (baseOnly) return
+        checkNotNull(prepared)
         if (art == null) streetLayer?.invoke(canvas,viewport)
         else streetLayer?.let {
             val layer = canvas.saveLayerAlpha(0f,0f,width.toFloat(),height.toFloat(),99)

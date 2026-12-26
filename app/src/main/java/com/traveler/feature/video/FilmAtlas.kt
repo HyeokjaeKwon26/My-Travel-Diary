@@ -207,14 +207,25 @@ internal class FilmAtlas(
         return ink
     }
 
+    // Static labels only. Never attach a location, a filename or a trip identifier to a trace.
+    private inline fun <T> traceMap(section: String, draw: () -> T): T {
+        if (android.os.Build.VERSION.SDK_INT >= 29 && !android.os.Trace.isEnabled()) return draw()
+        android.os.Trace.beginSection(section)
+        return try { draw() } finally { android.os.Trace.endSection() }
+    }
+
     fun draw(c: Canvas, w: Int, h: Int, state: TravelPlaybackState, seconds: Float, shot: FilmShot, live: Boolean = false) {
         unit = min(w,h)/360f
         light = shot.light
-        view = camera(w,h,state,seconds,shot.media)
-        ground.draw(c, view, renderer, model, theme?.land ?: light.land, theme?.water ?: light.water, if (renderer.surface!=null) 0x75618383 else theme?.ink ?: light.coast)
+        view = traceMap("Diary2D.camera") { camera(w,h,state,seconds,shot.media) }
+        traceMap("Diary2D.ground") {
+            ground.draw(c, view, renderer, model, theme?.land ?: light.land, theme?.water ?: light.water, if (renderer.surface!=null) 0x75618383 else theme?.ink ?: light.coast)
+        }
         // Live and MP4 use the same vector source, below labels and the route.
-        if (live) streets.draw(c,view)
-        streets.geometry(c,view)
+        traceMap("Diary2D.streets") {
+            if (live) streets.draw(c,view)
+            streets.geometry(c,view)
+        }
         if (theme == null) grid(c)
         bounds.clear()
         project(state.currentPosition)
@@ -244,8 +255,10 @@ internal class FilmAtlas(
                 c.drawCircle(vx,vy,2.3f*unit,brush(light.land))
             }
         }
-        if (shot.media < .15f) (renderer.art?.lettering ?: renderer.publicNames)?.flat(
-            c,view,model,state,film = !live,symbols = theme!=null)
+        if (shot.media < .15f) traceMap("Diary2D.labels") {
+            (renderer.art?.lettering ?: renderer.publicNames)?.flat(
+                c,view,model,state,film = !live,symbols = theme!=null)
+        }
         if (!state.isRecordingGap && (state.currentVisit != null || state.currentSegment != null))
             vehicle(c,x,y,state,seconds)
     }

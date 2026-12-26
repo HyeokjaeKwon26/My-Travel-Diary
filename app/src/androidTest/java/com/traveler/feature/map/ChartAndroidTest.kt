@@ -84,7 +84,12 @@ class ChartAndroidTest {
         bitmap.recycle()
     }
 
-    @Test fun liveScaleChanges() {
+    // The original 13.0.0 baseline always rendered at 480×320, even when the CSV
+    // reported a scale change. Keep that workload comparable and test actual resizing separately.
+    @Test fun liveScaleChanges() = sweep(false)
+    @Test fun varyRenderResolution() = sweep(true)
+
+    private fun sweep(resize: Boolean) {
         val trip=CanyonDemo.trip()
         val items=trip.days.single().items
         val model=TravelMapRenderModel(items.filterIsInstance<TripDayItem.VisitItem>().map { it.visit },
@@ -95,7 +100,16 @@ class ChartAndroidTest {
         val h=320
         val bitmap=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888)
         val pixels=IntArray(w*h)
-        val summary=File(dest,"motion.csv")
+        val suffix=if (resize) "-resolution" else ""
+        val summary=File(dest,"motion$suffix.csv")
+        val capture=InstrumentationRegistry.getArguments().getString("capture")=="1"
+        val scales=if (resize) listOf(1f,.85f,.65f,.5f,.75f,1f) else List(6) { 1f }
+        val downsized=scales.distinct().filter { it<1f }.associateWith { scale ->
+            val target=Bitmap.createBitmap((w*scale).roundToInt(),(h*scale).roundToInt(),Bitmap.Config.ARGB_8888)
+            target to Canvas(target)
+        }
+        val output=Rect(0,0,w,h)
+        val filter=Paint(Paint.FILTER_BITMAP_FLAG)
         val primed=InstrumentationRegistry.getArguments().getString("prime")=="1"
         val begin=System.nanoTime()
         if (primed) kotlinx.coroutines.runBlocking {
@@ -104,39 +118,63 @@ class ChartAndroidTest {
         val prepareMs=(System.nanoTime()-begin)/1e6
         val heapStart=Runtime.getRuntime().let { it.totalMemory()-it.freeMemory() }
         val nativeStart=android.os.Debug.getNativeHeapAllocatedSize()
+        val initStart=System.nanoTime()
         val maps=TravelMapRenderer()
         maps.setPreparedRegionalBasemap(BundledBasemapCache.load(context).first)
         maps.localLines=LocalLines(BundledBasemapCache.load(context).second)
         maps.surface=EarthSurface(context,JourneyTheme.ORIGINAL)
         maps.networks=MapNetworks(BundledBasemapCache.load(context).second)
+        val basemapReady=System.nanoTime()
         val session=StreetMapSession(context,network=true,vectorOnly=true)
         session.setActive(false)
         val tiles=FlatMapTiles(session) {}
         val atlas=FilmAtlas(maps,tiles,model,timeline,true)
         val c=Canvas(bitmap)
+        val initReady=System.nanoTime()
+        var startup=""
         try {
             summary.printWriter().use { out ->
                 out.println("rate,frame,scale,distinctSamples,ms")
                 for(rate in listOf(1,4,8)) for(i in 0 until 36) {
                     val time=(start+i*rate/30f).coerceAtMost(timeline.totalStoryDurationSeconds-.05f)
                     val state=timeline.evaluate(time/timeline.totalStoryDurationSeconds)
-                    val scale=listOf(1f,.85f,.65f,.5f,.75f,1f)[i/6]
+                    val scale=scales[i/6]
+                    val lower=if (resize) downsized[scale] else null
                     val then=System.nanoTime()
                     tiles.speed=rate.toFloat()
                     val light=FilmLight.at(state.storyTimeMs,state.currentPosition.latitude,state.currentPosition.longitude)
-                    atlas.draw(c,w,h,state,time,FilmShot(light,"","","",time,0f,state.progress,0f,0f),live=true)
+                    val shot=FilmShot(light,"","","",time,0f,state.progress,0f,0f)
+                    if (lower==null) atlas.draw(c,w,h,state,time,shot,live=true)
+                    else {
+                        val (target,canvas)=lower
+                        target.eraseColor(Color.TRANSPARENT)
+                        atlas.draw(canvas,target.width,target.height,state,time,shot,live=true)
+                        bitmap.eraseColor(Color.TRANSPARENT)
+                        c.drawBitmap(target,null,output,filter)
+                    }
+                    val drawn=if (i==0 && rate==1) System.nanoTime() else 0L
                     bitmap.getPixels(pixels,0,w,0,0,w,h)
                     val unique=(pixels.indices step 317).map { pixels[it] }.distinct().size
-                    out.println("$rate,$i,$scale,$unique,${(System.nanoTime()-then)/1e6}")
+                    val sampled=System.nanoTime()
+                    out.println("$rate,$i,$scale,$unique,${(sampled-then)/1e6}")
                     if (i==0 && rate==1) {
+                        startup="primeMs,basemapMs,atlasMs,setupMs,drawMs,sampleMs,firstMs,setupPlusFirstMs\n" +
+                            listOf(prepareMs,(basemapReady-initStart)/1e6,(initReady-basemapReady)/1e6,
+                                (initReady-initStart)/1e6,(drawn-then)/1e6,(sampled-drawn)/1e6,(sampled-then)/1e6,
+                                ((initReady-initStart)+(sampled-then))/1e6).joinToString(",")
                         val delta=Runtime.getRuntime().let { it.totalMemory()-it.freeMemory() }-heapStart
                         val nativeDelta=android.os.Debug.getNativeHeapAllocatedSize()-nativeStart
-                        File(dest,"heap.txt").writeText("primed=$primed prepareMs=$prepareMs heapDelta=$delta nativeDelta=$nativeDelta")
+                        File(dest,"heap$suffix.txt").writeText("primed=$primed prepareMs=$prepareMs heapDelta=$delta nativeDelta=$nativeDelta")
+                    }
+                    if (capture && i in listOf(0,7,15,21,25,35)) File(dest,"frame$suffix-$rate-$i.png").outputStream().use {
+                        check(bitmap.compress(Bitmap.CompressFormat.PNG,100,it))
                     }
                     check(unique>3) { "Empty frame $i at $rate" }
                 }
             }
+            File(dest,"startup$suffix.csv").writeText(startup)
         } finally {
+            downsized.values.forEach { it.first.recycle() }
             bitmap.recycle()
             session.close()
         }

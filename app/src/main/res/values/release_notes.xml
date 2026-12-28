@@ -1,0 +1,4 @@
+<resources>
+    <string name="release_summary_version" translatable="false">15.0.1</string>
+    <string name="release_summary" translatable="false">2D 지도의 해상도와 재생 방식은 그대로 유지했습니다. 일반 지도와 위성 지도에서 확대할 때 지형 가장자리가 자연스럽게 이어지는지 확인하는 자동 검사를 추가했습니다.</string>
+</resources>

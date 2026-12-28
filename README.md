@@ -1,31 +1,26 @@
 # My Travel Diary 2D
 
-**한국어** · [English](README.en.md) · Android 8.0 이상 · **15.0.0**
+**한국어** · [English](README.en.md) · Android 8.0 이상 · **15.0.1**
 
 휴대폰 사진이나 Google 지도 타임라인으로 여행 일기를 만드세요. 평면 지도 위에서 지나온 길을 다시 따라가고, 여러 여행에서 고른 사진을 한 권의 화보나 음악이 흐르는 영상으로 남길 수 있습니다.
 
-**[범용 APK 다운로드](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v15.0.0/My-Travel-Diary-2D-15.0.0-universal.apk)** · [ARM64용 APK](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v15.0.0/My-Travel-Diary-2D-15.0.0-arm64-v8a.apk) · [15.0.0 변경 사항](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/tag/v15.0.0) · [설치와 사용법](docs/USER_GUIDE.md) · [문제 신고](https://github.com/HyeokjaeKwon26/My-Travel-Diary/issues)
+**[범용 APK 다운로드](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v15.0.1/My-Travel-Diary-2D-15.0.1-universal.apk)** · [ARM64용 APK](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v15.0.1/My-Travel-Diary-2D-15.0.1-arm64-v8a.apk) · [15.0.1 변경 사항](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/tag/v15.0.1) · [설치와 사용법](docs/USER_GUIDE.md) · [문제 신고](https://github.com/HyeokjaeKwon26/My-Travel-Diary/issues)
 
-기종을 모르면 범용 APK를 선택하세요. 이미 2D를 사용 중이라면 앱을 지우지 말고 설치 화면에서 **업데이트**를 누르세요.
+**앱 실행 시 업데이트 확인**이 켜져 있으면 기존 2D 앱을 온라인에서 열 때 새 버전 안내가 뜹니다. **업데이트 다운로드 → 설치**를 누르고 Android에서 승인하세요. 직접 설치할 때는 기존 앱을 지우지 마세요. 기종을 모르면 범용 APK를 선택하세요.
 
-<img src="docs/screenshots/15.0.0/playback.png" width="950" alt="2D 여정 재생" />
+<img src="docs/screenshots/15.0.1/playback.png" width="950" alt="2D 여정 재생" />
 
-*2D 15.0.0 여정 재생 화면* · [지도 자료와 해상도](docs/earth-surface.md)
+*2D 15.0.1 여정 재생 화면* · [지도 자료와 해상도](docs/earth-surface.md)
 
-## 15.0.0에서 달라진 점
+## 15.0.1에서 확인한 점
 
-- **지도와 영상**에서 지명이 경로를 가리지 않도록 배치를 조정하고, 카메라가 확대될 때 경로가 잘리는 일을 줄였습니다.
-- **사진 취향**에서 선호하는 주제와 학습 강도를 선택하세요. 사진을 분석할 때 기기 상태에 맞춰 한 번에 처리하는 양을 조절합니다.
-- **장면 편집 → 이야기 자동 편집**에서 사진별 재생 시간을 제안받을 수 있습니다. 직접 지정한 시간은 유지됩니다.
-- **서재**에서 `장소:제주 여름 -카페`처럼 검색해 보세요. **사진책 → 더보기**에서 날짜별 사진을 자동으로 고르거나 인터넷 없이 열리는 HTML 파일로 저장할 수 있습니다.
-- **공개 전 위치 보호**에서 가릴 장소를 정한 뒤 경로 카드(PNG)를 확인하세요. 경로 모양으로 장소를 짐작할 수 있으며, 위치 가리기는 일반 영상에 적용되지 않습니다.
-- 자동 백업은 저장한 파일을 다시 읽어 여행과 사진, 영상 편집 정보를 확인합니다. HTML 사진책은 암호화되지 않으며, 여행 복원용으로는 사진 포함 백업을 따로 보관하세요.
+**2D 지도는 기존 해상도와 재생 방식을 유지합니다.** 일반 지도와 위성 지도에서 확대 단계를 바꿀 때 상세 지형의 네 가장자리가 배경과 자연스럽게 이어지는지 검사하는 자동 테스트를 추가했습니다. 3D에서 보였던 직선 경계는 그랜드캐니언 2D 예시에서 재현되지 않았습니다.
 
-[14.0.0과 비교한 검증 결과](docs/validation/15.0.0/README.md) · [실제 업데이트 알림](docs/validation/15.0.0/notification.png) · [이전 버전 검증 기록](docs/validation/14.0.0/README.md)
+[15.0.1 설치 및 검증 결과](docs/validation/15.0.1/README.md) · [기존 앱에 표시된 업데이트 안내](docs/validation/15.0.1/notification.png) · [15.0.0 검증 기록](docs/validation/15.0.0/README.md)
 
 <table>
 <tr><th width="33%">여행 서재</th><th width="33%">여행 일기</th><th width="33%">영상 제작 설정</th></tr>
-<tr><td valign="top"><img src="docs/screenshots/15.0.0/home.png" width="300" alt="여행 서재" /></td><td valign="top"><img src="docs/screenshots/15.0.0/diary.png" width="300" alt="여행 일기" /></td><td valign="top"><img src="docs/screenshots/15.0.0/export.png" width="300" alt="영상 제작 설정" /></td></tr>
+<tr><td valign="top"><img src="docs/screenshots/15.0.1/home.png" width="300" alt="여행 서재" /></td><td valign="top"><img src="docs/screenshots/15.0.1/diary.png" width="300" alt="여행 일기" /></td><td valign="top"><img src="docs/screenshots/15.0.1/export.png" width="300" alt="영상 제작 설정" /></td></tr>
 </table>
 
 ## 여행 일기 만들기
@@ -87,7 +82,7 @@
 
 <table>
 <tr><th width="50%">백업과 복원</th><th width="50%">앱 정보</th></tr>
-<tr><td valign="top"><img src="docs/screenshots/15.0.0/backup.png" width="300" alt="백업과 복원" /></td><td valign="top"><img src="docs/screenshots/15.0.0/about.png" width="300" alt="앱 정보" /></td></tr>
+<tr><td valign="top"><img src="docs/screenshots/15.0.1/backup.png" width="300" alt="백업과 복원" /></td><td valign="top"><img src="docs/screenshots/15.0.1/about.png" width="300" alt="앱 정보" /></td></tr>
 </table>
 
 1. 서재에서 **백업 → 자동 백업 설정 → 폴더 선택하고 켜기**를 누르세요. 선택한 폴더 아래 **MyTravelDiary-2D**에 저장하므로 2D와 3D의 백업이 섞이지 않습니다.

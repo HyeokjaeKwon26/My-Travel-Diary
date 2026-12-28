@@ -1,0 +1,314 @@
+{
+  "edition": "2D",
+  "old": {
+    "version": "14.0.0",
+    "motion": {
+      "frames": 432,
+      "empty": 0,
+      "first_ms": [
+        107.17,
+        86.03,
+        106.32,
+        108.79
+      ],
+      "median_ms": 3.97,
+      "p95_ms": 15.74
+    },
+    "perRun": [
+      {
+        "frames": 108,
+        "empty": 0,
+        "first_ms": [
+          107.17
+        ],
+        "median_ms": 3.5,
+        "p95_ms": 13.19
+      },
+      {
+        "frames": 108,
+        "empty": 0,
+        "first_ms": [
+          86.03
+        ],
+        "median_ms": 4.95,
+        "p95_ms": 19.58
+      },
+      {
+        "frames": 108,
+        "empty": 0,
+        "first_ms": [
+          106.32
+        ],
+        "median_ms": 4.65,
+        "p95_ms": 16.27
+      },
+      {
+        "frames": 108,
+        "empty": 0,
+        "first_ms": [
+          108.79
+        ],
+        "median_ms": 3.02,
+        "p95_ms": 10.63
+      }
+    ],
+    "detailFrames": [],
+    "album": [
+      {
+        "ms": 4205,
+        "inputs": 36,
+        "duplicates": 0,
+        "correct": 24,
+        "gps_aided": 9,
+        "wrong": 0,
+        "false_positive": 0,
+        "selected": [
+          15,
+          27,
+          36
+        ],
+        "stops": [
+          9,
+          9,
+          9
+        ]
+      },
+      {
+        "ms": 5232,
+        "inputs": 36,
+        "duplicates": 0,
+        "correct": 24,
+        "gps_aided": 9,
+        "wrong": 0,
+        "false_positive": 0,
+        "selected": [
+          15,
+          27,
+          36
+        ],
+        "stops": [
+          9,
+          9,
+          9
+        ]
+      },
+      {
+        "ms": 5119,
+        "inputs": 36,
+        "duplicates": 0,
+        "correct": 24,
+        "gps_aided": 9,
+        "wrong": 0,
+        "false_positive": 0,
+        "selected": [
+          15,
+          27,
+          36
+        ],
+        "stops": [
+          9,
+          9,
+          9
+        ]
+      },
+      {
+        "ms": 2669,
+        "inputs": 36,
+        "duplicates": 0,
+        "correct": 24,
+        "gps_aided": 9,
+        "wrong": 0,
+        "false_positive": 0,
+        "selected": [
+          15,
+          27,
+          36
+        ],
+        "stops": [
+          9,
+          9,
+          9
+        ]
+      }
+    ],
+    "median_ms": 4662.0
+  },
+  "new": {
+    "version": "15.0.0",
+    "motion": {
+      "frames": 432,
+      "empty": 0,
+      "first_ms": [
+        90.87,
+        82.89,
+        48.91,
+        113.87
+      ],
+      "median_ms": 3.27,
+      "p95_ms": 13.14
+    },
+    "perRun": [
+      {
+        "frames": 108,
+        "empty": 0,
+        "first_ms": [
+          90.87
+        ],
+        "median_ms": 4.35,
+        "p95_ms": 15.51
+      },
+      {
+        "frames": 108,
+        "empty": 0,
+        "first_ms": [
+          82.89
+        ],
+        "median_ms": 3.71,
+        "p95_ms": 14.92
+      },
+      {
+        "frames": 108,
+        "empty": 0,
+        "first_ms": [
+          48.91
+        ],
+        "median_ms": 1.77,
+        "p95_ms": 7.62
+      },
+      {
+        "frames": 108,
+        "empty": 0,
+        "first_ms": [
+          113.87
+        ],
+        "median_ms": 2.65,
+        "p95_ms": 10.12
+      }
+    ],
+    "detailFrames": [],
+    "album": [
+      {
+        "ms": 4647,
+        "inputs": 36,
+        "duplicates": 0,
+        "correct": 24,
+        "gps_aided": 9,
+        "wrong": 0,
+        "false_positive": 0,
+        "selected": [
+          15,
+          27,
+          36
+        ],
+        "stops": [
+          9,
+          9,
+          9
+        ]
+      },
+      {
+        "ms": 4722,
+        "inputs": 36,
+        "duplicates": 0,
+        "correct": 24,
+        "gps_aided": 9,
+        "wrong": 0,
+        "false_positive": 0,
+        "selected": [
+          15,
+          27,
+          36
+        ],
+        "stops": [
+          9,
+          9,
+          9
+        ]
+      },
+      {
+        "ms": 2832,
+        "inputs": 36,
+        "duplicates": 0,
+        "correct": 24,
+        "gps_aided": 9,
+        "wrong": 0,
+        "false_positive": 0,
+        "selected": [
+          15,
+          27,
+          36
+        ],
+        "stops": [
+          9,
+          9,
+          9
+        ]
+      },
+      {
+        "ms": 2468,
+        "inputs": 36,
+        "duplicates": 0,
+        "correct": 24,
+        "gps_aided": 9,
+        "wrong": 0,
+        "false_positive": 0,
+        "selected": [
+          15,
+          27,
+          36
+        ],
+        "stops": [
+          9,
+          9,
+          9
+        ]
+      }
+    ],
+    "median_ms": 3739.5
+  },
+  "sameCuts": [
+    true,
+    true,
+    true
+  ],
+  "unit": {
+    "tests": 552,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "baseline_commit": "412bf74",
+  "input": "API 36 x86_64, SwiftShader, debug APK. 36 media, 28 known sites, 8 controls. 1x / 4x / 8x, 36 frames per speed.",
+  "order": [
+    "old",
+    "new",
+    "new",
+    "old",
+    "old",
+    "new",
+    "new",
+    "old"
+  ],
+  "synthetic": {
+    "zoom_frames": 65664,
+    "under_1pct": [
+      5061,
+      0
+    ],
+    "mean_extra_pct": 6.007,
+    "max_rate_oct_s": [
+      1.35,
+      1.35
+    ],
+    "mean_rms_accel": [
+      0.4172,
+      0.4478
+    ],
+    "path_cases": 4800,
+    "path_crossings": 1203,
+    "missed": [
+      357,
+      0
+    ]
+  }
+}

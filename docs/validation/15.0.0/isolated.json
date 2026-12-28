@@ -1,0 +1,86 @@
+{
+  "edition": "2D",
+  "protocol": "Each process analyzes 3 new 36-photo albums with fresh IDs, no reuse. No preceding map playback. First and subsequent runs are summarized separately.",
+  "old": {
+    "ms": [
+      [
+        2156,
+        1362,
+        1432
+      ],
+      [
+        2183,
+        1366,
+        1406
+      ],
+      [
+        1999,
+        1325,
+        1305
+      ],
+      [
+        2217,
+        1427,
+        1261
+      ]
+    ],
+    "firstMedian": 2169.5,
+    "nextMedian": 1364.0,
+    "correct": [
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24
+    ],
+    "sameCuts": 12
+  },
+  "new": {
+    "ms": [
+      [
+        2084,
+        1292,
+        1320
+      ],
+      [
+        2190,
+        1477,
+        1273
+      ],
+      [
+        2173,
+        1380,
+        1342
+      ],
+      [
+        2277,
+        1951,
+        1800
+      ]
+    ],
+    "firstMedian": 2181.5,
+    "nextMedian": 1361.0,
+    "correct": [
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24
+    ],
+    "sameCuts": 12
+  }
+}

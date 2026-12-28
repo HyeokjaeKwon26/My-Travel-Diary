@@ -1,0 +1,14 @@
+{
+  "package": "com.traveler.next",
+  "benchmark_apk_sha256": "1a0cff442c890b6f5f90b694f2f93a1e38dd3435dd0c950159054a919296a45e",
+  "base_apk_sha256": "4bafcf48765a07f062d6f29d83212cbaf80cab0dc2a15b1bef0cf2e68dff4cc0",
+  "debug_sha256": "ab95dd2c2bedbafea86dfadb380ae089e4496398bac3c21472b4af23ba6e5bdb",
+  "android": {
+    "final15Android": 19,
+    "upgrade15": 22,
+    "library15": 12,
+    "update15": 7
+  },
+  "jeju_isolated_repeat": 1,
+  "jeju_source_sha256": "60e5b33ab677298d43547f82febd08da3a5a6785d8c60fc42e368eb72ff96d42"
+}

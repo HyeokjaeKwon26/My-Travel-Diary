@@ -145,7 +145,7 @@ internal class FilmAtlas(
             val p = WebMercator.project(lens.center)
             path.x[i] = if (i==0) p.x else CameraRail.unwrap(path.x[i-1],p.x)
             path.y[i] = p.y
-            path.span[i] = ln(lens.span)
+            path.span[i] = ln(lens.span*journeyFraming(state))
             media[i] = mediaAt(state,time).toDouble()
         }
         val x = CameraRail.smooth(path.x,fps)

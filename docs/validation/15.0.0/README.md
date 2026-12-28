@@ -1,6 +1,16 @@
 # My Travel Diary 2D · 15.0.0 검증
 
-기준은 14.0.0 커밋 `412bf74`입니다. 14.5.0에서 검증한 뒤 15.0.0까지 진행했습니다. Android 16 API 36 x86_64 에뮬레이터와 SwiftShader에서 실행한 디버그 빌드입니다. 실제 휴대폰의 발열과 배터리, ARM 기기의 렌더링 성능은 측정하지 않았습니다.
+기준은 14.0.0 커밋 `412bf74`입니다. 14.5.0에서 검증한 뒤 15.0.0까지 진행했습니다. Android 16 API 36 x86_64 에뮬레이터와 SwiftShader에서 성능을 비교할 때는 디버그 빌드를 사용했습니다. 실제 휴대폰의 발열과 배터리, ARM 기기의 렌더링 성능은 측정하지 않았습니다.
+
+## 정식 배포본과 업데이트 확인
+
+[15.0.0 릴리스](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/tag/v15.0.0) · [Android 자동 검증](https://github.com/HyeokjaeKwon26/My-Travel-Diary/actions/runs/52295081570) · [체크섬](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v15.0.0/SHA256SUMS.txt)
+
+Android 16 x86_64 에뮬레이터에서 기존 정식 14.0.0(109) 앱에 15.0.0(120) 범용 APK를 덮어 설치했습니다. 최초 설치 시각과 예시 여행 1건의 데이터베이스 행, 방문지 5곳, 이동 구간 4개, 앱에 보관한 사진 4장의 SHA-256 값이 유지됐습니다. 별도로 공개한 두 APK의 서명과 파일 크기, 업데이트 정보, 체크섬을 검증했습니다. ARM64 실물 기기에서 설치를 시험하지는 않았습니다.
+
+아래는 배포 후 14.0.0을 시작했을 때 받은 알림입니다. 창 아래로 스크롤하면 다운로드 버튼이 보입니다. 앱이 GitHub에서 받은 범용 APK의 SHA-256이 배포본과 일치했고, 설치 버튼이 나타난 뒤 앱을 재시작해도 다운로드가 유지됐습니다.
+
+<img src="notification.png" width="260" alt="14.0.0에서 받은 15.0.0 업데이트 안내"> <img src="download-button.png" width="260" alt="업데이트 다운로드 버튼"> <img src="ready-to-install.png" width="260" alt="파일과 서명 확인 후 설치 버튼">
 
 ## 14.0.0과 세 차례 비교
 

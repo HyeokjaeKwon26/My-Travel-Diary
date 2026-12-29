@@ -1,16 +1,24 @@
 # My Travel Diary 2D
 
-[한국어](README.md) · **English** · Android 8.0+ · **15.0.1**
+[한국어](README.md) · **English** · Android 8.0+ · **15.0.2**
 
 Build a travel diary from your phone's photos or Google Maps Timeline. Replay a route on a flat map, then gather photos from several trips into a PDF or a short film with music.
 
-**[Universal APK](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v15.0.1/My-Travel-Diary-2D-15.0.1-universal.apk)** · [ARM64 APK](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v15.0.1/My-Travel-Diary-2D-15.0.1-arm64-v8a.apk) · [Release notes](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/tag/v15.0.1) · [User guide](docs/USER_GUIDE.en.md) · [Report an issue](https://github.com/HyeokjaeKwon26/My-Travel-Diary/issues)
+**[Universal APK](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v15.0.2/My-Travel-Diary-2D-15.0.2-universal.apk)** · [ARM64 APK](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v15.0.2/My-Travel-Diary-2D-15.0.2-arm64-v8a.apk) · [Release notes](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/tag/v15.0.2) · [User guide](docs/USER_GUIDE.en.md) · [Report an issue](https://github.com/HyeokjaeKwon26/My-Travel-Diary/issues)
 
 Open the 2D app online with startup update checks enabled. Download the update and approve installation in Android. Keep the existing app installed. If you install manually and are unsure which file to use, choose the universal APK.
 
 <img src="docs/screenshots/15.0.1/playback.png" width="950" alt="2D route playback" />
 
 *2D route playback in 15.0.1* · [Map sources and resolution](docs/earth-surface.md)
+
+## Changes in 15.0.2
+
+The rebuild preview counts checked photos. Resolve a mismatch between a visit and its date before saving. Restored trips are marked as copies, and automatic suggestions skip repeated photos.
+
+You can reopen Android settings after denying photo access. To omit place names from a photo book PDF, turn off both the visit list and the title and diary text, then review the output.
+
+[31 regression scenarios and screenshot comparisons (Korean)](docs/validation/15.0.2/README.md)
 
 ## What's in 15.0.1
 

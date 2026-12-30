@@ -168,6 +168,12 @@ fun TravelMapView(
         onDispose { playbackLifecycle.removeObserver(observer) }
     }
     val continuityDiagnostic = remember { PlaybackContinuityDiagnostic() }
+    LaunchedEffect(renderModel) {
+        val app=context.applicationContext
+        renderModel.regionalNames=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            RegionalNames.prepare(app,renderModel)
+        }
+    }
     LaunchedEffect(storyTimeline) {
         continuityDiagnostic.recordTimelineDiagnostics(storyTimeline.diagnostics)
     }
@@ -262,8 +268,17 @@ fun TravelMapView(
             com.traveler.feature.map.flat.FlatMapLayer(renderer, renderModel, storyTimeline, currentActiveState,
                 showMapOptions, onDismissMapOptions, playbackSpeed, isPlaying)
             if (currentActiveState != null) {
+                var directory by remember(storyTimeline) { mutableStateOf(false) }
                 PlaybackOverlays(currentActiveState, storyTimeline, tripStartDateIso,
-                    if (controlsVisible) controlsHeight else 0.dp) { isPlaying = false; revealControls() }
+                    if (controlsVisible) controlsHeight else 0.dp,
+                    browse={ isPlaying=false; revealControls(); directory=true }) { isPlaying = false; revealControls() }
+                if(directory) RouteDirectory(storyTimeline,currentActiveState,close={directory=false}) { target ->
+                    directory=false
+                    timeTracker.seekTo(target)
+                    playbackProgress=target
+                    isPlaying=true
+                    revealControls()
+                }
             } else {
                 if (journey != null) DiaryPins(journey)
                 AtlasOverview(storyTimeline, "2D") {

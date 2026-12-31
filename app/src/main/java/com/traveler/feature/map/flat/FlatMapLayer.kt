@@ -146,7 +146,7 @@ class FlatMapTiles(private val session: StreetMapSession, private val invalidate
 @Composable
 fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
                  timeline: com.traveler.feature.map.story.TravelStoryTimeline,
-                 state: TravelPlaybackState?, showOptions: Boolean,
+                 frames: State<TravelPlaybackState>?, showOptions: Boolean,
                  dismissOptions: () -> Unit, playbackSpeed: Float = 1f, playing: Boolean = false) {
     val context = LocalContext.current
     val sources = com.traveler.feature.map.LocalMapSources.current
@@ -199,6 +199,7 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
     }
     Box(Modifier.fillMaxSize()) {
         ComposeCanvas(Modifier.fillMaxSize()) {
+            val state = frames?.value
             @Suppress("UNUSED_VARIABLE") val observed = revision
             session.paintedStreet = false
             tiles.mode = mode

@@ -50,6 +50,7 @@ internal class FilmAtlas(
     private lateinit var view: TravelViewportCalculator
 
     init {
+        streets.prime(model)
         var cursor = timeline.titleCard?.durationSeconds ?: 0f
         timeline.episodes.forEachIndexed { index, ep -> start[index] = cursor; cursor += ep.durationStorySeconds }
     }
@@ -218,13 +219,15 @@ internal class FilmAtlas(
         unit = min(w,h)/360f
         light = shot.light
         view = traceMap("Diary2D.camera") { camera(w,h,state,seconds,shot.media) }
-        traceMap("Diary2D.ground") {
-            ground.draw(c, view, renderer, model, theme?.land ?: light.land, theme?.water ?: light.water, if (renderer.surface!=null) 0x75618383 else theme?.ink ?: light.coast)
-        }
-        // Live and MP4 use the same vector source, below labels and the route.
-        traceMap("Diary2D.streets") {
-            if (live) streets.draw(c,view)
-            streets.geometry(c,view)
+        if (!streets.fullMap(c,view,live)) {
+            traceMap("Diary2D.ground") {
+                ground.draw(c, view, renderer, model, theme?.land ?: light.land, theme?.water ?: light.water, if (renderer.surface!=null) 0x75618383 else theme?.ink ?: light.coast)
+            }
+            // Live and MP4 use the same vector source, below labels and the route.
+            traceMap("Diary2D.streets") {
+                if (live) streets.draw(c,view)
+                streets.geometry(c,view)
+            }
         }
         if (theme == null) grid(c)
         bounds.clear()

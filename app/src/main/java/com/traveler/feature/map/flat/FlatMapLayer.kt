@@ -85,6 +85,16 @@ class FlatMapTiles(private val session: StreetMapSession, private val invalidate
         session.prepareCached(StreetTilePlan.visible(footprint(view),view.width,view.height,mode.scale(speed)))
     }
 
+    internal fun prime(model: TravelMapRenderModel) = session.geo?.prime(model)
+    internal fun fullMap(c:Canvas,v:TravelViewportCalculator,live:Boolean):Boolean {
+        val geo=session.geo ?: return false
+        val a=footprint(v)
+        if (!geo.sheet(c,a.left,a.top,a.right-a.left,a.bottom-a.top,true,invalidate))return false
+        if(live && invalidate!=null) session.request(zoom.plan(a,v.width,v.height,mode,speed,android.os.SystemClock.uptimeMillis()))
+        session.paintedStreet=true
+        return true
+    }
+
     internal fun geometry(canvas: Canvas, viewport: TravelViewportCalculator) {
         val geo = session.geo ?: return
         val area = footprint(viewport)

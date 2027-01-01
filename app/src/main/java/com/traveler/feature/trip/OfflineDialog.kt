@@ -29,7 +29,7 @@ internal object OfflineKit {
         val regions=trip.landmarkPlan().values.distinct()
         val charts=ChartRoute.plan(model).intersect(ChartStore.catalog(c).keys)
         val stored=ChartStore.snapshot(c,charts).keys
-        val keys=RoutePack.plan(model)
+        val keys=com.traveler.feature.map.environment.CameraTiles.plan(model)
         val env=EnvironmentStore.load(c,model,false)
         buildList {
             add(OfflinePart("앱 보관 사진·영상",files.saved,files.total))
@@ -62,7 +62,7 @@ internal object OfflineKit {
         }
         step("자연환경") { EnvironmentStore.load(c,model,true) { n,t->report(n.toFloat()/maxOf(1,t),"자연환경 · $n / $t") } }
         step("경로 상세 지도") {
-            RoutePack.prepare(c,RoutePack.plan(model)) { n,t-> report(n.toFloat()/maxOf(1,t),"상세 지도 · $n / $t") }
+            RoutePack.prepare(c,com.traveler.feature.map.environment.CameraTiles.plan(model)) { n,t-> report(n.toFloat()/maxOf(1,t),"상세 지도 · $n / $t") }
         }
 
         val missing=inspect(c,trip).filterNot { it.complete || it.title=="3D 지형" }.map { it.title }
@@ -93,6 +93,7 @@ internal object OfflineKit {
     AlertDialog(onDismissRequest=close,title={Text("오프라인 준비")},text={
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
             Text(if (done) "계획된 자료가 모두 저장됐습니다." else "사진과 영상은 앱에 복사하고, 이 여행에 필요한 지도와 명소 모델을 받습니다.")
+            Text("정밀 지도 자동 저장은 일기 지도 설정의 ‘여행 경로 상세 지도’에서 켤 수 있습니다.",style=MaterialTheme.typography.bodySmall)
             if (parts==null && failure==null) LinearProgressIndicator()
             parts.orEmpty().forEach { part ->
                 Row {

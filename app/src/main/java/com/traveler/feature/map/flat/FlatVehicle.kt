@@ -10,6 +10,12 @@ import kotlin.math.sin
 
 /** Small vector characters face north locally, then rotate to the recorded heading. */
 class FlatVehicle {
+    internal companion object {
+        fun markerOffset(mode: TransportMode, moving: Boolean, phase: Float): Float =
+            if (!moving || mode == TransportMode.CAR || mode == TransportMode.BUS) 0f
+            else sin(phase * 2f) * 1.6f
+    }
+
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val path = Path()
     private fun color(value: Int) { paint.color = value; paint.style = Paint.Style.FILL }
@@ -29,8 +35,9 @@ class FlatVehicle {
         color(0x40334455); c.drawOval(-16f, 13f, 16f, 22f, paint)
         // storyTimeMs freezes during photo holds, keeping characters still as well.
         val phase = (s.storyTimeMs % 2000L).toFloat() / 2000f * 6.283185f
-        val bounce = if (s.currentSegment != null) sin(phase * 2f) * 1.6f else 0f
-        c.translate(0f,bounce)
+        // Never move a road vehicle away from its projected route coordinate.
+        val offset = markerOffset(s.currentTransportMode, s.currentSegment != null, phase)
+        if (offset != 0f) c.translate(0f, offset)
         c.rotate(s.currentHeadingDegrees)
         when (s.currentTransportMode) {
             TransportMode.TRAIN, TransportMode.SUBWAY -> {

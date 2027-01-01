@@ -1,14 +1,20 @@
 # My Travel Diary 2D user guide
 
-[Download 19.0.3 for Android 8.0 or later](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v19.0.3/My-Travel-Diary-2D-19.0.3-universal.apk) · [Screenshots](../README.en.md) · [한국어](USER_GUIDE.md)
+[Download 20.0.0 for Android 8.0 or later](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v20.0.0/My-Travel-Diary-2D-20.0.0-universal.apk) · [Screenshots](../README.en.md) · [한국어](USER_GUIDE.md)
 
-## Starting a trip in 19.0.3
+## What changed in 20.0.0
 
-Open **새 여행** to use photos, import a Google Maps Timeline file or restore a backup. The two demo buttons have been removed. You can still open and replay any examples you saved in an earlier version.
+Cars and buses now stay centered on the route during replay and video export. Their icons no longer bob up and down as they move.
+
+The diary, map and new films omit automatic **Home** and **Work** labels. Names you entered yourself stay visible. In the Boston example, the first stop reads **머문 곳** (a stop) and the name **케임브리지** (Cambridge) remains on the last stop.
+
+Open an existing trip to see the change. **Your coordinates and route are still visible.** Check the start and end before sharing. Export again to apply the change to an older video.
+
+## Starting a trip
+
+Tap **새 여행** to start from photos, import a timeline or restore a backup. The screenshots use test journeys. You can still open sample trips saved in older versions.
 
 ## Map labels during playback
-
-In the Boston screenshot, **Fenway/Kenmore** sits to the right of the map’s info button.
 
 The map leaves room for the info button and map credits as the playback controls move. Tap **ⓘ** to check the map sources. Close the panel to return to the same point in the trip. Your saved route and exported videos stay the same.
 

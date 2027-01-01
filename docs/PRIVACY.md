@@ -22,7 +22,9 @@ Bundled ML Kit models analyze scenes and faces locally. The app stores a face co
 
 Saved photo choices are not copies of original images. Gallery deletion or permission changes can make photos unavailable. Saved MP4 videos are independent files. Journey backups contain location records and photo references, not originals. Keep backups and originals before uninstalling. Restore creates a new trip rather than overwriting an existing one.
 
-Generalizing place names does not hide routes, map labels or information inside images. Review exports before sharing. You choose recipients in the Android sharesheet.
+17.0.0에서 저장과 공유에 쓰이는 영상은 동일합니다. 집, 직장, 출발지, 도착지가 노출될 수 있습니다. 위치 없는 화보의 보호 설정은 영상에는 적용되지 않습니다.
+
+Version 17.0.0 shares the same movie you save. Start and end locations, home and work, place names and photo contents may be visible. Review the movie before choosing a recipient in the Android sharesheet. Location filtering for PDF and PNG exports does not change the movie.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [OpenFreeMap](https://openfreemap.org/).
 

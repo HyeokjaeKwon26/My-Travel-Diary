@@ -534,6 +534,9 @@ class TravelMapRenderer(
             val x0 = vpMinX-insetsLeft/scaleX
             val y0 = vpMinY-insetsTop/scaleY
             val texture = ground?.shader(width,height,x0,y0,scaleX.toDouble(),scaleY.toDouble())
+            val cityFill = ground?.let {
+                networks?.cities(canvas,x0,y0,scaleX.toDouble(),scaleY.toDouble(),it.style)
+            }
             basemapPaint.shader=texture
             basemapPaint.isFilterBitmap=texture!=null
             // 3A. Land & Lakes Polygons
@@ -559,7 +562,10 @@ class TravelMapRenderer(
                     geoPaths.append(reusablePath,coords, vpMinX-shiftX-insetsLeft/scaleX,
                         vpMinY-insetsTop/scaleY,scaleX.toDouble(),scaleY.toDouble(),width,height,true)
                     canvas.drawPath(reusablePath, fillPaint)
-                    if (!poly.isLake) art?.paintLand(canvas,reusablePath)
+                    if (!poly.isLake) {
+                        cityFill?.onLand(canvas,reusablePath)
+                        art?.paintLand(canvas,reusablePath)
+                    }
                     canvas.drawPath(reusablePath, coastlinePaint)
                 }
             }
@@ -567,7 +573,7 @@ class TravelMapRenderer(
             basemapPaint.shader=null
             val coastMix = chart?.draw(canvas, vpMinX-insetsLeft/scaleX, vpMinY-insetsTop/scaleY,
                 viewport.contentW/viewport.spanX,viewport.contentH/viewport.spanY,
-                basemapPaint.color,lakePaint.color,art,texture) ?: 0f
+                basemapPaint.color,lakePaint.color,art,texture,cityFill) ?: 0f
 
             // 3B. Regional Boundaries (Country Borders & US State Lines)
             if (ground?.style?.imagery!=true) for (boundary in activeBasemap.boundaries) {

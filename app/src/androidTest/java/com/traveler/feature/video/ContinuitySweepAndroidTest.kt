@@ -20,7 +20,7 @@ class ContinuitySweepAndroidTest {
         val items = trip.days.single().items
         val model = TravelMapRenderModel(items.filterIsInstance<TripDayItem.VisitItem>().map { it.visit },
             items.filterIsInstance<TripDayItem.MovementItem>().map { it.segment })
-        val plan = planFilm(trip, model, StoryDurationProfile.SHORT, false, null)
+        val plan = planFilm(trip, model, StoryDurationProfile.SHORT, null)
         val start = (plan.timeline.titleCard?.durationSeconds ?: 0f) + .6f
         val end = plan.seconds - (plan.timeline.endCard?.durationSeconds ?: 0f) - .6f
         File(dir,"frames.csv").printWriter().use { out ->

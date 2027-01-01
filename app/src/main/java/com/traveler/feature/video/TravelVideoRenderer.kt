@@ -18,15 +18,13 @@ import java.io.InputStream
  *
  * Invariants:
  * 1. Clean Video: Zero Android UI chrome (no status bar, nav bar, buttons, or dialogs).
- * 2. Privacy Protection: Generalizes private home/street addresses when requested.
- * 3. Deterministic Frame Evaluation: Rendering at timestamp T is pure and reproducible.
+ * 2. Deterministic Frame Evaluation: Rendering at timestamp T is pure and reproducible.
  */
 class TravelVideoRenderer(
     private val context: Context,
     basemapStream: InputStream,
     private val renderModel: TravelMapRenderModel,
     private val timeline: TravelStoryTimeline,
-    private val generalizeHomeAddress: Boolean = true,
     private val streetCacheDirectory: java.io.File? = null,
     private val tripStartDateIso: String? = null,
     private val mapTheme: com.traveler.feature.map.JourneyTheme = com.traveler.feature.map.JourneyTheme.ORIGINAL
@@ -43,8 +41,7 @@ class TravelVideoRenderer(
         if (mapTheme.styled) art = com.traveler.feature.map.MapArt(context,mapTheme)
         localLines = com.traveler.feature.map.renderer.LocalLines(
             com.traveler.feature.map.renderer.BundledBasemapCache.load(context).second)
-        chart = com.traveler.feature.map.environment.ChartLayer(
-            com.traveler.feature.map.environment.ChartStore.snapshot(context))
+        chart = com.traveler.feature.map.environment.ChartStore.layer(context)
         RegionalBasemapCache.preparedRegionalBasemap?.let { setPreparedRegionalBasemap(it) }
     }
     private val clips = ClipFrameReader(context)
@@ -151,8 +148,6 @@ class TravelVideoRenderer(
                     com.traveler.feature.map.PlaceEvidence.ESTIMATE -> null
                     else -> regions.country(state)
                 }
-                if(state.isRecordingGap && renderModel.omittedPlaces)
-                    canvas.drawColor(0xff123d36.toInt())
                 overlay.draw(canvas,width,height,frame,media,prior,true,cue?.headline,country)
                 shot.photo?.let { photo ->
                     val opacity = if (prior != null) shot.crossfade else shot.media

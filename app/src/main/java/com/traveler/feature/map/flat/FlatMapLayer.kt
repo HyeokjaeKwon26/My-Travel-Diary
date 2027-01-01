@@ -216,7 +216,10 @@ fun FlatMapLayer(renderer: TravelMapRenderer, model: TravelMapRenderModel,
             tiles.speed = if (playing) playbackSpeed else 1f
             art?.ecology = environment.current?.frame(state)
             renderer.chart = charts
-            (art?.lettering ?: lettering).detail = session.geo
+            (art?.lettering ?: lettering).apply {
+                detail = session.geo
+                sourceFootprint = sources?.footprint
+            }
             renderer.publicNames = lettering
             renderer.surface = surface
             renderer.art = art

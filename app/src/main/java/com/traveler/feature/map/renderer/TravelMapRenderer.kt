@@ -248,6 +248,7 @@ class TravelMapRenderer(
 
     private var preparedWorldBasemap: PreparedBasemap? = null
     private val geoPaths=WorldPathIndex()
+    private val nearby = BasemapWindow()
     internal var chart: com.traveler.feature.map.environment.ChartLayer? = null
     internal var publicNames: com.traveler.feature.map.MapLettering? = null
     internal var art: com.traveler.feature.map.MapArt? = null
@@ -542,7 +543,8 @@ class TravelMapRenderer(
             // 3A. Land & Lakes Polygons
             val covered=chart?.covers(vpMinX-insetsLeft/scaleX,vpMinY-insetsTop/scaleY,
                 width/scaleX.toDouble(),height/scaleY.toDouble()) == true
-            if (!covered) for (poly in activeBasemap.polygons) {
+            nearby.select(activeBasemap, vpMinX, vpMaxX, vpMinY, vpMaxY)
+            if (!covered) for (poly in nearby.polygons) {
                 if (!poly.intersectsViewport(vpMinX, vpMaxX, vpMinY, vpMaxY)) continue
                 val fillPaint = if (poly.isLake) lakePaint else basemapPaint
 
@@ -576,7 +578,7 @@ class TravelMapRenderer(
                 basemapPaint.color,lakePaint.color,art,texture,cityFill) ?: 0f
 
             // 3B. Regional Boundaries (Country Borders & US State Lines)
-            if (ground?.style?.imagery!=true) for (boundary in activeBasemap.boundaries) {
+            if (ground?.style?.imagery!=true) for (boundary in nearby.boundaries) {
                 if (!boundary.intersectsViewport(vpMinX, vpMaxX, vpMinY, vpMaxY)) continue
                 val coords = boundary.worldCoords
                 val len = coords.size

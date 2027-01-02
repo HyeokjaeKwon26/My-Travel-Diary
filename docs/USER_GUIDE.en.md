@@ -1,14 +1,14 @@
 # My Travel Diary 2D user guide
 
-[Download 21.0.0 for Android 8.0 or later](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v21.0.0/My-Travel-Diary-2D-21.0.0-universal.apk) · [Screenshots](../README.en.md) · [한국어](USER_GUIDE.md)
+[Download 21.0.1 for Android 8.0 or later](https://github.com/HyeokjaeKwon26/My-Travel-Diary/releases/download/v21.0.1/My-Travel-Diary-2D-21.0.1-universal.apk) · [Screenshots](../README.en.md) · [한국어](USER_GUIDE.md)
 
-## What changed in 21.0.0
+## What changed in 21.0.1
 
-During replay, check the map and the location card to see where you are. Town names can move beside the vehicle, and the map uses the space below the route when the playback controls disappear. Blue lettering marks lakes and rivers. Small signs identify numbered roads.
+**Open a saved trip and press play.** There is no need to import the trip or reanalyse photos. Town names, lakes and road numbers follow the same placement rules as in 21.0.0. Previously exported videos stay as they are.
 
-**What does the distance mean?** When one town is clearly nearby, the card says ‘인근’ (nearby). Otherwise it can show the approximate straight-line distance to a town centre in the same region. This distance does not measure the road ahead. Seeing a town on the map never adds it to your visited places.
+The 2D map keeps a list of land, lakes and boundaries around the camera. It checks this smaller set as you move, preserving the original shapes and drawing order.
 
-**Open an existing trip to see the changes.** Your photos and trips need no further processing. Newly exported videos use the same label placement rules. Previously saved videos stay as they are.
+The word ‘인근’ means nearby. If the app shows a distance next to a town, it is the approximate straight-line distance to its centre. The label does not add a visit to your diary.
 
 ## Starting a trip
 

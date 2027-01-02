@@ -5,7 +5,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.traveler.feature.map.environment.*
 import com.traveler.feature.map.renderer.*
 import com.traveler.feature.map.story.TravelStoryTimeline
-import com.traveler.core.model.TripDayItem
+import com.traveler.core.model.*
 import com.traveler.core.common.geo.GeoPoint
 import com.traveler.feature.video.*
 import org.junit.Test
@@ -178,5 +178,70 @@ class ChartAndroidTest {
             bitmap.recycle()
             session.close()
         }
+    }
+
+    /** Dense moving portrait viewport, including the live map and full-size type. */
+    @Test fun regionalDrive() {
+        val w=540
+        val h=1158
+        val audit=InstrumentationRegistry.getArguments().getString("auditLabels")=="true"
+        val legacy=context.packageManager.getPackageInfo(context.packageName,0).versionName=="20.0.0"
+        val out=File(context.getExternalFilesDir(null),"regional").apply { mkdirs() }
+        val image=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888)
+        val buffer=if (audit) ByteBuffer.allocate(w*h*4) else null
+        val c=Canvas(image)
+        val base=BundledBasemapCache.load(context)
+        File(out,"regional.csv").printWriter().use { log ->
+            log.println("extent,frame,count,ms,rgba,labels,rasters")
+            for (extent in listOf(1.5,3.0,4.7)) {
+                val points=List(101){ GeoPoint(42.99+.04*cos(it*.09),-76.83+extent*(it/100.0-.5)) }
+                val seg=MovementSegment("regional",1000000L,10000000L,points.first(),points.last(),
+                    simplifiedPoints=points,distanceMeters=com.traveler.core.common.geo.GeodesicUtils.pathDistanceMeters(points),
+                    durationMillis=9000000L,transport=TransportPrediction(TransportMode.CAR,1f,"test"),
+                    geometryProvenance=GeometryProvenance.OBSERVED)
+                val model=TravelMapRenderModel(emptyList(), listOf(seg))
+                model.regionalNames=RegionalNames(PlaceAtlas.load(context),emptyList())
+                val timeline=TravelStoryTimeline.build(model)
+                val labels=MapLettering(context,JourneyTheme.ORIGINAL)
+                val maps=TravelMapRenderer().apply {
+                    setPreparedRegionalBasemap(base.first)
+                    localLines=LocalLines(base.second)
+                    surface=EarthSurface(context,JourneyTheme.ORIGINAL)
+                    networks=MapNetworks(base.second)
+                    publicNames=labels
+                }
+                val session=StreetMapSession(context,network=false,vectorOnly=true)
+                try {
+                    session.setActive(false)
+                    val atlas=FilmAtlas(maps,FlatMapTiles(session) {},model,timeline,true)
+                    val frames=(0..300).map { timeline.evaluate(it/300f) }.filter { it.currentSegment!=null }
+                    check(frames.size>30)
+                    repeat(36) { i ->
+                        val state=frames[(frames.size*(.28+i*.012)).toInt()]
+                        val time=state.progress*timeline.totalStoryDurationSeconds
+                        val light=FilmLight.at(state.storyTimeMs,state.currentPosition.latitude,state.currentPosition.longitude)
+                        val shot=FilmShot(light,"","","",time,0f,state.progress,0f,0f)
+                        val start=System.nanoTime()
+                        atlas.draw(c,w,h,state,time,shot,live=true)
+                        val ms=(System.nanoTime()-start)/1e6
+                        val n=labels.visibleNames.size
+                        check(n>0 || legacy) { "No place labels on drive $extent at frame $i" }
+                        val hash=buffer?.let {
+                            it.clear()
+                            image.copyPixelsToBuffer(it)
+                            java.util.zip.CRC32().apply { update(it.array()) }.value
+                        } ?: 0L
+                        val signature=if (audit) java.util.zip.CRC32().apply {
+                            update(labels.visibleNames.joinToString("|").toByteArray())
+                        }.value else 0L
+                        log.println("$extent,$i,$n,$ms,$hash,$signature,${labels.rasterizedCount}")
+                        if (audit && i in listOf(9,18,27)) File(out,"drive-$extent-$i.png").outputStream().use {
+                            check(image.compress(Bitmap.CompressFormat.PNG,100,it))
+                        }
+                    }
+                } finally { session.close() }
+            }
+        }
+        image.recycle()
     }
 }

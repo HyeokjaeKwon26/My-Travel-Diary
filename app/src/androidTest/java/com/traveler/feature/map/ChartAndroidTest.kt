@@ -181,12 +181,16 @@ class ChartAndroidTest {
     }
 
     /** Dense moving portrait viewport, including the live map and full-size type. */
-    @Test fun regionalDrive() {
+    @Test fun streetAndTerrain() = renderRoutes(streets=true)
+    @Test fun regionalDrive() = renderRoutes(streets=false)
+
+    private fun renderRoutes(streets:Boolean) {
         val w=540
         val h=1158
-        val audit=InstrumentationRegistry.getArguments().getString("auditLabels")=="true"
+        val async=streets && InstrumentationRegistry.getArguments().getString("liveStreets")=="true"
+        val audit=streets || InstrumentationRegistry.getArguments().getString("auditLabels")=="true"
         val legacy=context.packageManager.getPackageInfo(context.packageName,0).versionName=="20.0.0"
-        val out=File(context.getExternalFilesDir(null),"regional").apply { mkdirs() }
+        val out=File(context.getExternalFilesDir(null),if(streets)"street-scale" else "regional").apply { mkdirs() }
         val image=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888)
         val buffer=if (audit) ByteBuffer.allocate(w*h*4) else null
         val c=Canvas(image)
@@ -194,11 +198,22 @@ class ChartAndroidTest {
         if (audit) File(out,"names.tsv").writeText("")
         File(out,"regional.csv").printWriter().use { log ->
             log.println("extent,frame,count,ms,rgba,labels,rasters")
-            for (extent in listOf(1.5,3.0,4.7)) {
-                val points=List(101){ GeoPoint(42.99+.04*cos(it*.09),-76.83+extent*(it/100.0-.5)) }
-                val seg=MovementSegment("regional",1000000L,10000000L,points.first(),points.last(),
+            val paths=if(streets) listOf(.02,.03,3.0) else listOf(1.5,3.0,4.7)
+            for (extent in paths) {
+                val points=List(101) {
+                    val u=it/100.0-.5
+                    when (extent) {
+                        .02 -> GeoPoint(40.759+.012*u,-73.984+.0088*u)
+                        .03 -> GeoPoint(37.5665+.0007*u,126.978+.013*u)
+                        else -> GeoPoint(42.99+.04*cos(it*.09),-76.83+extent*u)
+                    }
+                }
+                // Compare the two street fixtures in local daylight. Keep the
+                // regional benchmark at its original timestamp for continuity.
+                val startMs=when(extent) { .02 -> 54_000_000L; .03 -> 7_200_000L; else -> 1_000_000L }
+                val seg=MovementSegment("regional",startMs,startMs+9_000_000L,points.first(),points.last(),
                     simplifiedPoints=points,distanceMeters=com.traveler.core.common.geo.GeodesicUtils.pathDistanceMeters(points),
-                    durationMillis=9000000L,transport=TransportPrediction(TransportMode.CAR,1f,"test"),
+                    durationMillis=9000000L,transport=TransportPrediction(if(extent<1)TransportMode.WALK else TransportMode.CAR,1f,"test"),
                     geometryProvenance=GeometryProvenance.OBSERVED)
                 val model=TravelMapRenderModel(emptyList(), listOf(seg))
                 model.regionalNames=RegionalNames(PlaceAtlas.load(context),emptyList())
@@ -211,13 +226,14 @@ class ChartAndroidTest {
                     networks=MapNetworks(base.second)
                     publicNames=labels
                 }
-                val session=StreetMapSession(context,network=false,vectorOnly=true)
+                val session=StreetMapSession(context,network=async,vectorOnly=true)
                 try {
                     session.setActive(false)
                     val atlas=FilmAtlas(maps,FlatMapTiles(session) {},model,timeline,true)
                     val frames=(0..300).map { timeline.evaluate(it/300f) }.filter { it.currentSegment!=null }
                     check(frames.size>30)
                     repeat(36) { i ->
+                        if(async) Thread.sleep(75)
                         val state=frames[(frames.size*(.28+i*.012)).toInt()]
                         val time=state.progress*timeline.totalStoryDurationSeconds
                         val light=FilmLight.at(state.storyTimeMs,state.currentPosition.latitude,state.currentPosition.longitude)
@@ -228,7 +244,7 @@ class ChartAndroidTest {
                         val n=labels.visibleNames.size
                         if (audit) File(out,"names.tsv").appendText(
                             "$extent\t$i\t" + labels.visibleNames.sorted().joinToString("|") + "\n")
-                        check(n>0 || legacy) { "No place labels on drive $extent at frame $i" }
+                        check(n>0 || legacy || extent<1.0) { "No place labels on drive $extent at frame $i" }
                         val hash=buffer?.let {
                             it.clear()
                             image.copyPixelsToBuffer(it)

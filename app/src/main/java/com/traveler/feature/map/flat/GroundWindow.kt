@@ -82,7 +82,11 @@ internal class GroundWindow {
         // A hardware canvas can still own an older display list. Never recycle its bitmap.
         val b=ground?.takeIf { it.width==w && it.height==h && !c.isHardwareAccelerated }
             ?: Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888)
-        drawBase(Canvas(b),next)
+        // An opaque water fill covers the cache before the base map draws.
+        // Preserve alpha for themed art, charts and translucent backgrounds.
+        val needsAlpha = (water ushr 24) != 255 || renderer.art != null || renderer.chart?.installed == true
+        if (b.hasAlpha() != needsAlpha) b.setHasAlpha(needsAlpha)
+        renderer.filmBase(Canvas(b),next,model,land,water,coast,cachedGround = true)
         area=next
         ground=b
         copy(next)

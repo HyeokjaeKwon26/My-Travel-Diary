@@ -191,6 +191,7 @@ class ChartAndroidTest {
         val buffer=if (audit) ByteBuffer.allocate(w*h*4) else null
         val c=Canvas(image)
         val base=BundledBasemapCache.load(context)
+        if (audit) File(out,"names.tsv").writeText("")
         File(out,"regional.csv").printWriter().use { log ->
             log.println("extent,frame,count,ms,rgba,labels,rasters")
             for (extent in listOf(1.5,3.0,4.7)) {
@@ -225,6 +226,8 @@ class ChartAndroidTest {
                         atlas.draw(c,w,h,state,time,shot,live=true)
                         val ms=(System.nanoTime()-start)/1e6
                         val n=labels.visibleNames.size
+                        if (audit) File(out,"names.tsv").appendText(
+                            "$extent\t$i\t" + labels.visibleNames.sorted().joinToString("|") + "\n")
                         check(n>0 || legacy) { "No place labels on drive $extent at frame $i" }
                         val hash=buffer?.let {
                             it.clear()

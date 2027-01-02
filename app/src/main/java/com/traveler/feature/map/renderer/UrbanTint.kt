@@ -5,6 +5,8 @@ import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.Rect
+import android.graphics.Region
 
 /**
  * A city outline describes development, never a shoreline. Draw its tint as a
@@ -17,7 +19,14 @@ internal class UrbanTint {
     private val matrix = Matrix()
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xffc3bdb1.toInt() }
 
+    private val islands = RectF()
+    private val padded = Rect()
+    private val cities = Region()
+    private val overlap = Region()
+    private var indexed = false
+
     fun project(city: Path, dx: Float, dy: Float, rx: Float, ry: Float, opacity: Int): UrbanTint {
+        indexed = false
         matrix.setScale(rx, ry)
         matrix.postTranslate(dx, dy)
         city.transform(matrix, footprint)
@@ -27,8 +36,23 @@ internal class UrbanTint {
         return this
     }
 
-    fun onLand(canvas: Canvas, land: Path) {
+    fun onLand(canvas: Canvas, land: Path, cachedGround: Boolean = false) {
         if (bounds.isEmpty || ink.alpha == 0) return
+        // Only the untransformed ground bitmap has a stable software clip.
+        // Rasterize the city clip once per projection for cheap island rejection.
+        // Keep the original AA land draw wherever the two could overlap.
+        if (cachedGround && !canvas.isHardwareAccelerated && !land.isInverseFillType) {
+            land.computeBounds(islands, true)
+            if (islands.width() < canvas.width * .5f && islands.height() < canvas.height * .5f) {
+                if (!indexed) {
+                    cities.setPath(footprint, Region(0, 0, canvas.width, canvas.height))
+                    indexed = true
+                }
+                islands.roundOut(padded)
+                padded.inset(-3, -3)
+                if (!overlap.op(padded, cities, Region.Op.INTERSECT)) return
+            }
+        }
         val saved = canvas.save()
         try {
             if (canvas.clipRect(bounds) && canvas.clipPath(footprint)) canvas.drawPath(land, ink)

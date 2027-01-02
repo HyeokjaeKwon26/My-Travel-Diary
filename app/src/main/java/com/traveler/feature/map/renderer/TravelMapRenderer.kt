@@ -455,7 +455,7 @@ class TravelMapRenderer(
 
     /** The movie has its own camera, route reveal and label collision pass. */
     internal fun filmBase(canvas: Canvas, viewport: TravelViewportCalculator, model: TravelMapRenderModel,
-                          land: Int, water: Int, coast: Int): List<PreparedBasemapPlace> {
+                          land: Int, water: Int, coast: Int, cachedGround: Boolean = false): List<PreparedBasemapPlace> {
         val fills = arrayOf(bgPaint, lakePaint, basemapPaint, coastlinePaint, countryBoundaryPaint, stateBoundaryPaint)
         val previous = fills.map { it.color }
         try {
@@ -465,7 +465,7 @@ class TravelMapRenderer(
             coastlinePaint.color = coast
             countryBoundaryPaint.color = coast
             stateBoundaryPaint.color = (coast and 0xffffff) or 0x62000000
-            renderClipped(canvas, viewport.width, viewport.height, model, null, viewport.insets, viewport, true)
+            renderClipped(canvas, viewport.width, viewport.height, model, null, viewport.insets, viewport, true, cachedGround)
             return (preparedRegionalBasemap ?: preparedWorldBasemap)?.places.orEmpty()
         } finally {
             fills.forEachIndexed { i, paint -> paint.color = previous[i] }
@@ -474,7 +474,7 @@ class TravelMapRenderer(
 
     private fun renderClipped(canvas: Canvas, width: Int, height: Int,
                               renderModel: TravelMapRenderModel, playbackState: TravelPlaybackState?,
-                              insets: SafeContentInsets, overviewViewport: TravelViewportCalculator? = null, baseOnly: Boolean = false) {
+                              insets: SafeContentInsets, overviewViewport: TravelViewportCalculator? = null, baseOnly: Boolean = false, cachedGround: Boolean = false) {
         // FilmAtlas supplies its own projection and renders its own path. Do not build
         // a second copy of the entire route just to paint a ground bitmap.
         val prepared = if (baseOnly && overviewViewport != null) null else prepareMap(renderModel)
@@ -565,7 +565,7 @@ class TravelMapRenderer(
                         vpMinY-insetsTop/scaleY,scaleX.toDouble(),scaleY.toDouble(),width,height,true)
                     canvas.drawPath(reusablePath, fillPaint)
                     if (!poly.isLake) {
-                        cityFill?.onLand(canvas,reusablePath)
+                        cityFill?.onLand(canvas,reusablePath,cachedGround)
                         art?.paintLand(canvas,reusablePath)
                     }
                     canvas.drawPath(reusablePath, coastlinePaint)
